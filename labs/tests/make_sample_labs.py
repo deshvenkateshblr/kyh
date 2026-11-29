@@ -95,6 +95,7 @@ def style_a(path, lead=0):
     sec(y, 'HbA1c'); y -= 16
     row(y, 'HbA1c', '5.9', '%', '< 5.7 Normal  5.7 - 6.4 Prediabetes  >= 6.5 Diabetes'); y -= 24
     c.setFont('Helvetica-Oblique', 8); c.drawString(40, y, 'Comments: HbA1c reflects average blood sugar over about three months.'); y -= 14
+    c.setFont('Helvetica', 7); c.drawString(40, 40, 'Sample Diagnostics, No 607, Ground, 1st & 2nd Floor, 12 Example Road, Nowhere 560001')
     c.showPage()
     header(c, 'Sample Diagnostics (Tata 1mg style)'); y = H - 120; head(y); y -= 22
     sec(y, 'THYROID PROFILE'); y -= 16

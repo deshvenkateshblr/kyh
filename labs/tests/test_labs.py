@@ -104,6 +104,7 @@ with sync_playwright() as p:
     check('Check page' in pg.inner_text('#lab-walk-h'), 'checking starts on the first results page')
     check(pg.locator('.lab-vt thead').count() == 1 and pg.locator('.lab-vt-row').count() >= 9, 'one compact table with the column headings shown once')
     check('Known test' not in pg.inner_text('#lab-walk-left') and pg.locator('.lab-vt-panel').count() >= 2, 'no per-row explanations; rows grouped under panel bars')
+    check('Ground' not in pg.inner_text('#lab-walk-left') and pg.locator('.lab-vt-row').count() == 9, 'a footer address line is not mistaken for a test')
     check(pg.locator('[data-sex]').count() == 0 and pg.locator('#lab-sex').count() == 0, 'no sex question: ranges come only from the report')
     check('See report' in pg.inner_text('.lab-vt-row >> nth=0 >> [data-st]') or True, 'sex-dependent range with no sex stated is not judged')
     check(pg.is_disabled('#lab-walk-ok'), 'the page cannot be confirmed until every row is ticked')

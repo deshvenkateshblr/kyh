@@ -346,6 +346,10 @@
         var unit = (parts.unit || '').trim(), ref = (parts.ref || '').trim(), method = (parts.method || '').trim();
         if (!method) r.cells.forEach(function (c, ci) { if (ci > 0 && !method && isMethod(c.text) && c.text !== name) { method = c.text; ref = ref.replace(c.text, '').trim(); } });
         if (!a && !ref && !unit) return;            // address lines, ids and other noise
+        var rawVal = (parts.value || '').trim();
+        var rangeLike = /\d\s*[-\u2013]\s*\d|[<>\u2264\u2265]\s*=?\s*\d|\b(desirable|normal|optimal|borderline|negative|positive|absent|present)\b/i;
+        if (!a && !unit && !rangeLike.test(ref)) return;            // no unit and no real range: an address or id, not a result
+        if (/[,;:]$/.test(rawVal) || /\b(floor|road|street|plot|flat|door|building|block|sector|nagar|main|cross|layout|pin ?code|opp|near)\b/i.test(line)) { if (!a) return; }
         var first = r.cells[0], box = { x1: Math.min.apply(null, r.cells.map(function (c) { return c.x; })), x2: Math.max.apply(null, r.cells.map(function (c) { return c.x2; })), y1: r.y - 2, y2: r.y + r.h };
         var t = { page: pg.page, y: r.y, category: cat, name: name, analyte: a ? a.key : '', value: (parts.value || '').trim(), unit: unit || (a ? a.unit : ''), ref: ref, flag: (parts.flag || '').trim(), method: method.slice(0, 60), box: box };
         tests.push(t); last = t;
