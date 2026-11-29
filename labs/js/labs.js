@@ -2,19 +2,24 @@
    Stand-alone: needs only data.labs.js, pdf.js, fflate, labs-binder.js, labs-parse.js. The file is read in this browser and is never
    uploaded. The confirmed values and the original files are kept in this browser (IndexedDB) and travel in a .kylt bundle. */
 (function () {
-  var state = { labs: { reports: [], results: [] }, sex: '' };
+  var state = { labs: { reports: [], results: [] } };
   var main = document.getElementById('main-content');
-  var sex = null;
+  var sex = null; // never set: ranges come only from the report itself
+  function rsex() { return (cur && cur.meta && cur.meta.sex) || null; }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var STATUS = { normal: 'In range', borderline: 'Borderline', low: 'Low', high: 'High', abnormal: 'Check', '': 'No range' };
   var MAX_RESULTS = 1400;
   var cur = null;   // report being reviewed: { rows, meta, pdf, page, scale, kind, imgUrl }
 
   function labs() { state.labs = state.labs || { reports: [], results: [] }; state.labs.reports = state.labs.reports || []; state.labs.results = state.labs.results || []; return state.labs; }
-  function persist() { LabBinder.saveMeta({ labs: state.labs, sex: state.sex || '' }); }
+  function persist() { LabBinder.saveMeta({ labs: state.labs }); }
   function analyteByKey(k) { return (window.LAB_ANALYTES || []).filter(function (a) { return a.key === k; })[0] || null; }
   function fmtDate(iso) { if (!iso) return 'undated'; var p = iso.split('-'); var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][(+p[1] || 1) - 1]; return (+p[2]) + ' ' + m + ' ' + p[0]; }
   function badge(s) { return '<span class="lab-badge lab-' + (s || 'none') + '">' + STATUS[s || ''] + '</span>'; }
+  var SHORT = { normal: 'OK', borderline: 'Border', low: 'Low', high: 'High', abnormal: 'Abn', '': '\u2014' };
+  function sexDep(r) { return !r.status && /\b(fe)?male\b/i.test(r.ref || ''); }
+  function rbadge(r) { return sexDep(r) ? '<span class="lab-badge lab-none" title="This range depends on sex and the report does not say which applies, so no status is given.">See report</span>' : badge(r.status); }
+  function tbadge(r) { return sexDep(r) ? '<span class="lab-badge lab-none" title="This range depends on sex and the report does not say which applies, so no status is given.">See</span>' : '<span class="lab-badge lab-' + (r.status || 'none') + '" title="' + esc(STATUS[r.status || ''] || '') + '">' + SHORT[r.status || ''] + '</span>'; }
   function uid() { return 'r' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
 
   /* ================= list view ================= */
@@ -40,7 +45,6 @@
       ' <button type="button" class="btn secondary" id="lab-manual">Type values by hand</button>' +
       ' <button type="button" class="btn secondary" id="lab-open-kylt">Open a .kylt bundle</button>' +
       '<input type="file" id="lab-kylt-file" style="position:absolute;left:-9999px;" aria-label="Open a .kylt bundle">' +
-      '<div><label class="lab-sexpick">Ranges that differ by sex: use <select id="lab-sex"><option value="">not set</option><option value="Male"' + (sex === 'Male' ? ' selected' : '') + '>Male</option><option value="Female"' + (sex === 'Female' ? ' selected' : '') + '>Female</option></select></label></div>' +
       '<p id="lab-msg" class="lab-msg" role="status"></p></div>';
     if (!res.length && !labs().reports.length) {
       html += '<p class="lede" style="color:var(--muted);">No lab results saved yet.</p>';
@@ -68,7 +72,6 @@
     }
     main.innerHTML = html;
     document.getElementById('lab-file').addEventListener('change', onFile);
-    document.getElementById('lab-sex').addEventListener('change', function (e) { state.sex = e.target.value; sex = state.sex || null; persist(); });
     document.getElementById('lab-open-kylt').addEventListener('click', function () { document.getElementById('lab-kylt-file').click(); });
     document.getElementById('lab-kylt-file').addEventListener('change', onKylt);
     if (document.getElementById('lab-binder')) paintBinder();
@@ -199,8 +202,13 @@
     return order.map(function (t) { return t + ' ' + by[t]; }).join(', ');
   }
   var KIND_LABEL = { results: 'a table of results', findings: 'a written report', text: 'text only (summary or cover)' };
-  function panelOf(t) { var p = (t.analyte && LabParse.topicOfAnalyte(t.analyte)) || ''; if (!p && t.category) p = t.category.toLowerCase().replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); }).slice(0, 40); return p; }
-  function toRows(tests) { return tests.map(function (t) { return { panel: panelOf(t), method: t.method || '', page: t.page, box: t.box, name: t.name, analyte: t.analyte, value: t.value, unit: t.unit, ref: t.ref, flag: t.flag, status: t.status, band: t.band, on: true }; }); }
+  function pretty(c) { return c.replace(/\s+/g, ' ').trim().toLowerCase().replace(/\b[a-z]/g, function (m) { return m.toUpperCase(); }).slice(0, 40); }
+  function toRows(tests) {
+    // a panel is what the report's own heading says; with no heading, the page's main kind of test
+    var dom = {};
+    tests.forEach(function (t) { if (!t.category && t.analyte) { var tp = LabParse.topicOfAnalyte(t.analyte); if (tp) { (dom[t.page] = dom[t.page] || {})[tp] = ((dom[t.page] || {})[tp] || 0) + 1; } } });
+    var main = {}; Object.keys(dom).forEach(function (pg) { var best = '', bn = 0; Object.keys(dom[pg]).forEach(function (k) { if (dom[pg][k] > bn) { bn = dom[pg][k]; best = k; } }); main[pg] = best; });
+    return tests.map(function (t) { return { panel: t.category ? pretty(t.category) : (main[t.page] || ''), method: t.method || '', page: t.page, box: t.box, name: t.name, analyte: t.analyte, value: t.value, unit: t.unit, ref: t.ref, flag: t.flag, status: t.status, band: t.band, on: true }; }); }
 
   /* ================= first: what we think this report is ================= */
   var ROLES = [['name', 'Test name'], ['value', 'Result'], ['unit', 'Unit'], ['ref', 'Range']];
@@ -310,7 +318,7 @@
     cf.querySelectorAll('[data-noncol]').forEach(function (b) { b.addEventListener('click', function () { cur.cols[b.getAttribute('data-noncol')] = null; reread(); drawBands(); }); });
     var sm = document.getElementById('lab-sample');
     sm.innerHTML = cur.rows.length ? '<table class="lab-sample"><thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Range</th><th></th></tr></thead><tbody>' +
-      cur.rows.slice(0, 8).map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.value) + '</td><td>' + esc(r.unit) + '</td><td>' + esc(r.ref) + '</td><td>' + badge(r.status) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="lab-fine">Nothing read yet. Set the columns above, or continue and type the values from the page.</p>';
+      cur.rows.slice(0, 8).map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.value) + '</td><td>' + esc(r.unit) + '</td><td>' + esc(r.ref) + '</td><td>' + rbadge(r) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p class="lab-fine">Nothing read yet. Set the columns above, or continue and type the values from the page.</p>';
   }
   function drawBands() {
     var host = document.getElementById('lab-bands'); if (!host) return;
@@ -367,7 +375,7 @@
   function activeRows(n) { var out = []; cur.rows.forEach(function (r, i) { if (r.page === n) out.push(i); }); return out; }
   function openWalk(r) {
     var prev = r.walk;
-    cur = r; cur.scale = 1; cur.active = -1; cur.mode = 'walk';
+    cur = r; cur.scale = 1.15; cur.active = -1; cur.mode = 'walk';
     var order = walkOrder();
     cur.walk = { page: prev && order.indexOf(prev.page) >= 0 ? prev.page : order[0], ok: prev ? prev.ok : {}, stage: 'page' };
     main.innerHTML = '<div class="lab-hero lab-hero-tight"><h1 id="lab-walk-h">Check page</h1><p class="lede" id="lab-walk-lede"></p></div>' +
@@ -380,6 +388,12 @@
     bar.innerHTML = '<span>Page <strong id="lab-pg">1</strong> of ' + cur.pdf.numPages + '</span><button type="button" class="btn secondary" id="lab-zin" aria-label="Zoom in">+</button><button type="button" class="btn secondary" id="lab-zout" aria-label="Zoom out">&minus;</button>';
     document.getElementById('lab-zin').addEventListener('click', function () { cur.scale = Math.min(3, cur.scale + 0.25); showPage(cur.page, cur.hlBox); });
     document.getElementById('lab-zout').addEventListener('click', function () { cur.scale = Math.max(0.6, cur.scale - 0.25); showPage(cur.page, cur.hlBox); });
+    document.getElementById('lab-canvas').addEventListener('click', function (e) {
+      if (cur.mode !== 'walk' || !cur.vp) return;
+      var b = e.target.getBoundingClientRect(), pt = cur.vp.convertToPdfPoint(e.clientX - b.left, e.clientY - b.top), y = pt[1], best = -1, bd = 1e9;
+      activeRows(cur.walk.page).forEach(function (i) { var bx = cur.rows[i].box; if (!bx) return; var d = y >= bx.y1 && y <= bx.y2 ? 0 : Math.min(Math.abs(y - bx.y1), Math.abs(y - bx.y2)); if (d < bd) { bd = d; best = i; } });
+      if (best >= 0 && bd < 14) { focusRow(best, false); var el = document.querySelector('#lab-walk-left .lab-vt-row[data-i="' + best + '"]'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    });
     paintWalk(); window.scrollTo(0, 0);
   }
   function paintSteps() {
@@ -398,11 +412,10 @@
     document.getElementById('lab-walk-h').textContent = 'Check page ' + n;
     document.getElementById('lab-walk-lede').textContent = 'Results page ' + (pos + 1) + ' of ' + order.length + '. Compare each row with the page on the right, tick the ones that match, fix any that do not, then confirm the page.';
     idx.forEach(function (i) { var pn = cur.rows[i].panel || 'No panel'; if (!panels[pn]) { panels[pn] = []; pord.push(pn); } panels[pn].push(i); });
+    if (cur.active < 0 || !cur.rows[cur.active] || cur.rows[cur.active].page !== n) { var fu = idx.filter(function (i) { return cur.rows[i].on && !cur.rows[i].ok; })[0]; cur.active = fu !== undefined ? fu : (idx[0] !== undefined ? idx[0] : -1); }
     var live = idx.filter(function (i) { return cur.rows[i].on; }), nTick = live.filter(function (i) { return cur.rows[i].ok; }).length;
-    var needSex = !sex && cur.rows.some(function (r) { return /\b(fe)?male\b/i.test(r.ref || ''); });
     var skipped = cur.cls ? cur.cls.filter(function (c) { return c.kind !== 'results'; }).length : 0;
     var html = (cur.flash ? '<div class="lab-flash">&#10003; ' + esc(cur.flash) + '</div>' : '') +
-      (needSex ? '<div class="lab-sexask"><strong>Some ranges depend on sex.</strong> This report is for: <button type="button" class="lab-segbtn" data-sex="Male">Male</button><button type="button" class="lab-segbtn" data-sex="Female">Female</button></div>' : '') +
       '<div class="lab-toolbar"><span><strong>' + idx.length + '</strong> test' + (idx.length === 1 ? '' : 's') + ', ' + pord.length + ' panel' + (pord.length === 1 ? '' : 's') + '</span>' +
       '<span class="lab-tb-act"><button type="button" class="refine-back" id="lab-skip">Not a results page? Skip it</button><button type="button" class="refine-back" id="lab-pagecheck">All pages and columns (' + skipped + ' skipped)</button></span></div>';
     html += '<div class="lab-vt-wrap"><table class="lab-vt"><thead><tr><th class="c-ok"><input type="checkbox" id="lab-tick-all" aria-label="Tick every row on this page"' + (live.length && nTick === live.length ? ' checked' : '') + '></th><th class="c-name">Test</th><th class="c-val">Result</th><th class="c-unit">Unit</th><th class="c-ref">Range on report</th><th class="c-met">Method</th><th class="c-st">Status</th><th class="c-x"></th></tr></thead><tbody>';
@@ -417,7 +430,7 @@
           '<td class="c-unit"><input type="text" data-f="unit" value="' + esc(r.unit) + '" aria-label="Unit"></td>' +
           '<td class="c-ref"><input type="text" data-f="ref" value="' + esc(r.ref) + '" aria-label="Range printed on the report"></td>' +
           '<td class="c-met"><input type="text" data-f="method" value="' + esc(r.method || '') + '" title="' + esc(r.method || '') + '" aria-label="Method" placeholder="-"></td>' +
-          '<td class="c-st" data-st>' + badge(r.status) + '</td>' +
+          '<td class="c-st" data-st>' + tbadge(r) + '</td>' +
           '<td class="c-x"><button type="button" class="lab-x" data-drop="' + i + '" aria-label="' + (r.on ? 'Remove this row' : 'Restore this row') + '" title="' + (r.on ? 'Remove this row' : 'Restore') + '">' + (r.on ? '&times;' : '&#8634;') + '</button></td></tr>';
       });
     });
@@ -436,26 +449,29 @@
       var okb = document.getElementById('lab-walk-ok'); okb.disabled = !!lv.length && t < lv.length;
       document.getElementById('lab-tick-all').checked = !!lv.length && t === lv.length;
     }
+    function stepNext(i) {
+      var nx = idx.filter(function (k) { return k > i && cur.rows[k].on && !cur.rows[k].ok; })[0];
+      if (nx === undefined) nx = idx.filter(function (k) { return cur.rows[k].on && !cur.rows[k].ok; })[0];
+      if (nx === undefined) return;
+      focusRow(nx, false);
+      var el = host.querySelector('.lab-vt-row[data-i="' + nx + '"]'); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     function tickAll(v) { activeRows(n).forEach(function (i) { if (cur.rows[i].on) cur.rows[i].ok = v; }); paintWalk(); }
     host.querySelectorAll('.lab-vt-row').forEach(function (row) {
       var i = +row.getAttribute('data-i');
       row.addEventListener('input', function (e) {
         var f = e.target.getAttribute('data-f'); if (!f) return; var r = cur.rows[i];
-        if (f === 'ok') { r.ok = e.target.checked; row.classList.toggle('ok', r.ok); row.classList.toggle('warn', !r.ok && rowIssues(r).length > 0); recount(); return; }
+        if (f === 'ok') { r.ok = e.target.checked; row.classList.toggle('ok', r.ok); row.classList.toggle('warn', !r.ok && rowIssues(r).length > 0); recount(); if (r.ok) stepNext(i); return; }
         r[f] = e.target.value; r.ok = true; delete cur.walk.ok[n];
         if (f === 'name') { var a = LabParse.matchAnalyte(r.name); r.analyte = a ? a.key : ''; if (a && !r.unit) r.unit = a.unit; if (a && !r.panel) r.panel = LabParse.topicOfAnalyte(a.key); }
-        var st = LabParse.statusFor(r.value, r.ref, sex, r.flag); r.status = st.status; r.band = st.band;
-        var iss = rowIssues(r); row.querySelector('[data-st]').innerHTML = badge(r.status); var wn = row.querySelector('[data-warn]'); wn.innerHTML = iss.length ? '&#9888;' : ''; wn.title = iss.join(' ');
+        var st = LabParse.statusFor(r.value, r.ref, rsex(), r.flag); r.status = st.status; r.band = st.band;
+        var iss = rowIssues(r); row.querySelector('[data-st]').innerHTML = tbadge(r); var wn = row.querySelector('[data-warn]'); wn.innerHTML = iss.length ? '&#9888;' : ''; wn.title = iss.join(' ');
         row.querySelector('[data-f=ok]').checked = true; row.classList.add('ok'); row.classList.remove('warn'); recount();
       });
+      row.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); var r = cur.rows[i]; r.ok = true; var cb = row.querySelector('[data-f=ok]'); cb.checked = true; row.classList.add('ok'); row.classList.remove('warn'); recount(); stepNext(i); } });
       row.addEventListener('click', function (e) { if (e.target.tagName === 'BUTTON') return; if (e.target.tagName === 'INPUT') { if (e.target.getAttribute('data-f') !== 'ok') focusRow(i, false); return; } focusRow(i, true); });
     });
     host.querySelectorAll('[data-drop]').forEach(function (b) { b.addEventListener('click', function () { var r = cur.rows[+b.getAttribute('data-drop')]; r.on = !r.on; if (!r.on) r.ok = false; paintWalk(); }); });
-    host.querySelectorAll('[data-sex]').forEach(function (b) { b.addEventListener('click', function () {
-      state.sex = b.getAttribute('data-sex'); sex = state.sex; persist();
-      cur.rows.forEach(function (r) { var st = LabParse.statusFor(r.value, r.ref, sex, r.flag); r.status = st.status; r.band = st.band; });
-      cur.flash = 'Ranges set for ' + sex.toLowerCase() + '.'; paintWalk();
-    }); });
     host.querySelectorAll('[data-pgroup]').forEach(function (inp) { inp.addEventListener('change', function () {
       panels[pord[+inp.getAttribute('data-pgroup')]].forEach(function (i) { cur.rows[i].panel = inp.value.trim().slice(0, 40); }); paintWalk();
     }); });
@@ -478,7 +494,7 @@
       var nx = nextAfter(n); if (nx) { w.page = nx; cur.flash += ' Now page ' + nx + '.'; } else { w.stage = 'finish'; }
       paintWalk(); window.scrollTo(0, 0);
     });
-    cur.active = -1; showPage(n);
+    showPage(n, cur.active >= 0 && cur.rows[cur.active] ? cur.rows[cur.active].box : null);
   }
   function paintFinish() {
     var w = cur.walk, host = document.getElementById('lab-walk-left'), d = cur.meta.date || '', order = walkOrder();
@@ -493,7 +509,7 @@
       (todo.length ? '<p class="lab-msg">Not confirmed yet: page' + (todo.length > 1 ? 's ' : ' ') + todo.join(', ') + '. Use the page numbers above to check ' + (todo.length > 1 ? 'them' : 'it') + '. Values on pages you have not confirmed are not saved.</p>' : '') +
       '<div class="lab-pagehead">' + keep.length + ' value' + (keep.length === 1 ? '' : 's') + ' to save, by panel</div>' +
       pord.map(function (pn) { return '<div class="lab-panelbox"><div class="lab-panelhead"><strong>' + esc(pn) + '</strong><span class="lab-when">' + by[pn].length + '</span></div><table class="lab-sample"><tbody>' +
-        by[pn].map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.value) + ' ' + esc(r.unit) + '</td><td>' + esc(r.ref) + '</td><td>' + badge(r.status) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).join('') +
+        by[pn].map(function (r) { return '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.value) + ' ' + esc(r.unit) + '</td><td>' + esc(r.ref) + '</td><td>' + rbadge(r) + '</td></tr>'; }).join('') + '</tbody></table></div>'; }).join('') +
       '<div class="lab-binder-act"><button type="button" class="btn secondary" id="lab-walk-back">&larr; Back to page ' + order[order.length - 1] + '</button> <button type="button" class="btn" id="lab-save">Save ' + keep.length + ' value' + (keep.length === 1 ? '' : 's') + '</button> <button type="button" class="btn secondary" id="lab-cancel">Cancel</button></div>' +
       '<p id="lab-save-msg" class="lab-msg" role="status"></p>';
     document.getElementById('lab-walk-back').addEventListener('click', function () { w.stage = 'page'; w.page = order[order.length - 1]; paintWalk(); });
@@ -553,15 +569,15 @@
         if (f === 'on') { r.on = e.target.checked; row.classList.toggle('off', !r.on); return; }
         r[f] = e.target.value;
         if (f === 'name') { var a = LabParse.matchAnalyte(r.name); r.analyte = a ? a.key : ''; if (a && !r.unit) r.unit = a.unit; }
-        var s = LabParse.statusFor(r.value, r.ref, sex, r.flag); r.status = s.status; r.band = s.band;
-        row.querySelector('[data-st]').innerHTML = badge(r.status);
+        var s = LabParse.statusFor(r.value, r.ref, rsex(), r.flag); r.status = s.status; r.band = s.band;
+        row.querySelector('[data-st]').innerHTML = tbadge(r);
       });
       row.addEventListener('click', function (e) { if (e.target.tagName === 'INPUT') { if (e.target.getAttribute('data-f') !== 'on') focusRow(i, false); return; } focusRow(i, true); });
     });
   }
   function focusRow(i, scroll) {
     cur.active = i;
-    document.querySelectorAll('#lab-rows .lab-row').forEach(function (r) { r.classList.toggle('active', +r.getAttribute('data-i') === i); });
+    document.querySelectorAll('#lab-rows .lab-row, #lab-walk-left .lab-vt-row').forEach(function (r) { r.classList.toggle('active', +r.getAttribute('data-i') === i); });
     var r = cur.rows[i]; if (cur.kind !== 'pdf' || !r || !r.page) return;
     if (r.page !== cur.page) showPage(r.page, r.box); else highlight(r.box);
     if (scroll) { var w = document.getElementById('lab-wrap'); if (w && window.matchMedia('(max-width: 899px)').matches) w.scrollIntoView({ block: 'nearest' }); }
@@ -598,6 +614,8 @@
     var r = cur.vp.convertToViewportRectangle([box.x1 - 3, box.y1 - 2, box.x2 + 3, box.y2 + 2]);
     var x = Math.min(r[0], r[2]), y = Math.min(r[1], r[3]), w = Math.abs(r[2] - r[0]), h = Math.abs(r[3] - r[1]);
     hl.style.left = x + 'px'; hl.style.top = y + 'px'; hl.style.width = w + 'px'; hl.style.height = h + 'px'; hl.hidden = false;
+    var wrap = document.getElementById('lab-wrap');
+    if (wrap && cur.mode === 'walk') wrap.scrollTo({ top: Math.max(0, y - wrap.clientHeight / 2 + h / 2), behavior: 'smooth' });
   }
 
   /* ---- save ---- */
@@ -625,8 +643,7 @@
   }
 
   LabBinder.loadMeta().then(function (m) {
-    if (m && m.labs) { state.labs = m.labs; state.sex = m.sex || ''; }
-    sex = state.sex || null;
+    if (m && m.labs) state.labs = m.labs;
     renderList();
   });
 })();

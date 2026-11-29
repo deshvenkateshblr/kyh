@@ -7,6 +7,10 @@
   var QUAL_BAD = /^(positive|present|reactive|detected|abnormal|turbid|\+{1,4}|\d\+)$/i;
   var HEADER_WORDS = /(test|investigation|parameter|analyte|result|value|observed|unit|reference|range|interval|normal|method|flag|biological|bio\.?)/i;
   var SKIP_NAME = /^(page|patient|name|age|sex|gender|doctor|dr\b|ref\.? by|referred|sample|specimen|collected|collection|received|reported|report|date|time|lab|registered|barcode|sid|uhid|mobile|phone|address|email|test name|investigation|method|comments?|note|interpretation|disclaimer|end of report|printed|authori[sz]ed|pathologist|technician|signature|verified|booking)/i;
+  /* a panel heading is a short line naming a kind of test; names of labs, cities and addresses are not */
+  var PANEL_WORD = /(profile|panel|count|function|studies|examination|routine|screen|haemogram|hemogram|\bcbc\b|\blft\b|\bkft\b|\brft\b|\btft\b|hba1c|electrolytes|vitamin|\biron\b|lipid|thyroid|liver|kidney|renal|urine|stool|hormone|serology|coagulation|biochemistry|haematology|hematology|immunology|microbiology|pathology|diabet|cardiac|markers?|differential|sugar|glucose|cholesterol|minerals|enzymes)/i;
+  var NOT_HEADING = /(\blabs?\b|laborator|diagnostics?|hospital|clinic|centre|center|\bpvt\b|\bltd\b|limited|\broad\b|street|nagar|bangalore|bengaluru|mumbai|delhi|chennai|hyderabad|kolkata|pune|gurgaon|gurugram|noida|ahmedabad|patient|barcode|\bpage\b|signature|pathologist|accredited|nabl|\bwww\b|\.com|\btata\b|\b1mg\b|thyrocare|\blal\b|\bsrl\b|metropolis|apollo|healthians|redcliffe|agilus|neuberg|customer|phone|e-?mail|report|summary|interpretation|note|comment|reference|disclaimer)/i;
+  function isPanelHeading(line) { return line.length >= 4 && line.length < 60 && !/\d{3,}/.test(line) && /[A-Za-z]{4,}/.test(line) && PANEL_WORD.test(line) && !NOT_HEADING.test(line); }
   var LABS = ['Tata 1mg', 'Thyrocare', 'Dr Lal PathLabs', 'Dr. Lal PathLabs', 'SRL Diagnostics', 'Agilus', 'Metropolis', 'Apollo Diagnostics', 'Redcliffe', 'Healthians', 'Orange Health', 'Neuberg', 'Vijaya Diagnostic', 'Lucid', 'PharmEasy', 'Medall', 'Suburban Diagnostics', 'Pathkind', 'Aarthi Scans', 'Krsnaa', 'Max Lab', 'Fortis', 'Manipal'];
 
   function norm(s) { return String(s || '').toLowerCase().replace(/[()\[\]:,.*]/g, ' ').replace(/[^a-z0-9%+ ]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -305,11 +309,12 @@
     return { cols: cols, how: hdr ? 'header' : 'numbers', anchors: n };
   }
   function extract(pages, sex, only, fixed) {
-    var meta = { date: '', lab: '' }, tests = [], cols = fixed || null, cat = '', last = null;
+    var meta = { date: '', lab: '', sex: '' }, tests = [], cols = fixed || null, cat = '', last = null;
     pages.forEach(function (pg) {
       var rows = pg.rows;
       rows.forEach(function (r) {
         var line = r.cells.map(function (c) { return c.text; }).join(' ');
+        if (!meta.sex) { var sm = line.match(/\b(?:sex|gender)\s*[:\-]?\s*(male|female|m|f)\b/i) || line.match(/\b\d{1,3}\s*(?:years?|yrs?|y)\b\s*[\/,|]\s*(male|female|m|f)\b/i) || line.match(/\b(male|female)\s*[\/,|]\s*\d{1,3}\s*(?:years?|yrs?|y)\b/i); if (sm) meta.sex = /^f/i.test(sm[1]) ? 'Female' : 'Male'; }
         if (!meta.date && /(collect|sample|drawn|registered|reported|received|date)/i.test(line)) { var d = isoDate(line); if (d) meta.date = d; }
         if (!meta.lab) LABS.forEach(function (n) { if (!meta.lab && line.toLowerCase().indexOf(n.toLowerCase()) >= 0) meta.lab = n.replace('Dr. ', 'Dr '); });
       });
@@ -332,7 +337,7 @@
             if (r.cells.length === 1 && /^\(.*\)$/.test(line)) { last.name += ' ' + line; last.analyte = (matchAnalyte(last.name) || {}).key || last.analyte; return; }
             if (/^(male|female|m\s*[:\-]|f\s*[:\-]|[<>]=?|\d+(\.\d+)?\s*(-|\u2013|to)\s*\d|up to|desirable|optimal|borderline|normal|high|low|deficien|insufficien|sufficien|\d+(\.\d+)?\s*[-:]?\s*(normal|desirable|optimal|borderline|high|low))/i.test(line) && r.cells.length <= 3) { last.ref = (last.ref + ' ' + line).trim(); last.y = r.y; return; }
           }
-          if (r.cells.length <= 2 && line.length < 60 && !/\d{3,}/.test(line) && /[A-Za-z]{4,}/.test(line) && !SKIP_NAME.test(line) && (line === line.toUpperCase() || /profile|panel|count|function|studies|routine|test$/i.test(line))) cat = line.replace(/\s+/g, ' ');
+          if (r.cells.length <= 2 && line.length < 60 && !/\d{3,}/.test(line) && /[A-Za-z]{4,}/.test(line) && !SKIP_NAME.test(line) && isPanelHeading(line)) cat = line.replace(/\s+/g, ' ');
           return;
         }
         var name = (parts.name || '').replace(/\s+/g, ' ').trim();
@@ -346,7 +351,8 @@
         tests.push(t); last = t;
       });
     });
-    tests.forEach(function (t) { var s = statusFor(t.value, t.ref, sex, t.flag); t.status = s.status; t.band = s.band; });
+    var useSex = sex || meta.sex || null;
+    tests.forEach(function (t) { var s = statusFor(t.value, t.ref, useSex, t.flag); t.status = s.status; t.band = s.band; });
     return { meta: meta, tests: tests };
   }
 
