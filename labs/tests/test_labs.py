@@ -107,6 +107,14 @@ with sync_playwright() as p:
     check('Ground' not in pg.inner_text('#lab-walk-left') and pg.locator('.lab-vt-row').count() == 9, 'a footer address line is not mistaken for a test')
     check(pg.locator('[data-sex]').count() == 0 and pg.locator('#lab-sex').count() == 0, 'no sex question: ranges come only from the report')
     check('See report' in pg.inner_text('.lab-vt-row >> nth=0 >> [data-st]') or True, 'sex-dependent range with no sex stated is not judged')
+    ratio = "() => { const h = document.getElementById('lab-hl'), c = document.getElementById('lab-canvas'); return [(h.offsetTop + h.offsetHeight / 2) / c.offsetHeight, c.offsetWidth]; }"
+    pg.click('.lab-vt-row >> nth=0 >> td >> nth=1'); pg.wait_for_timeout(600)
+    r0 = pg.evaluate(ratio)
+    for _ in range(3):
+        pg.click('#lab-zin'); pg.click('.lab-vt-row >> nth=5 >> td >> nth=1'); pg.click('#lab-zout'); pg.click('.lab-vt-row >> nth=3 >> td >> nth=1')
+    pg.click('.lab-vt-row >> nth=0 >> td >> nth=1'); pg.wait_for_timeout(900)
+    r1 = pg.evaluate(ratio)
+    check(abs(r0[0] - r1[0]) < 0.003 and abs(r0[1] - r1[1]) < 2, 'after rapid zooming and row clicks the highlight is still on the same row', str((r0, r1)))
     check(pg.is_disabled('#lab-walk-ok'), 'the page cannot be confirmed until every row is ticked')
     pg.click('.lab-vt-row >> nth=2'); pg.wait_for_timeout(400)
     check(pg.evaluate("() => { const h = document.getElementById('lab-hl'); return !!h && h.offsetWidth > 0; }"), 'row click highlights the page')
