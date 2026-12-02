@@ -443,6 +443,12 @@ def fact_cards(browser, base):
         if area:
             ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t); }", area)
             check(ok, f'fact card on {pg} comes from the {area} facts')
+    seen = []
+    for _ in range(8):
+        page.goto(base + '/diagnostics.html'); page.wait_for_selector('#fact-card', state='attached', timeout=15000)
+        seen.append(page.locator('#fact-card .fact-head').inner_text().strip())
+    check(len(set(seen)) >= 2 and all(a != b for a, b in zip(seen, seen[1:])), 'fact card changes on every visit and never repeats the last one', str(seen))
+    check('Blood pressure: at least once a year' not in seen and page.evaluate("() => !FACTS.some(f => f.id === 'aha-bp-yearly')"), 'blood-pressure fact is gone')
     check(page.locator('#fact-x').count() == 1 and page.locator('#fact-wa').count() == 1, 'fact card offers WhatsApp and X on desktop')
     check(page.locator('#fact-copy').count() == 0, 'fact card has no Copy button')
     check('reviewed' not in page.locator('.fact-src').inner_text().lower(), 'fact card shows no review date')

@@ -21,8 +21,13 @@
     var p = profile();
     var pool = window.FACTS.filter(function (f) { return f.status === 'ready' && (!area || f.area === area) && applies(f, p); });
     if (!pool.length) return null;
-    var day = Math.floor(Date.now() / 86400000);
-    return pool[day % pool.length];
+    /* A different fact on each visit: random, never the one shown last time on this device (when there is a choice). */
+    var last = ''; try { last = localStorage.getItem('kyh_lastfact_' + (area || 'any')) || ''; } catch (e) {}
+    var fresh = pool.filter(function (f) { return f.id !== last; });
+    var from = fresh.length ? fresh : pool;
+    var f = from[Math.floor(Math.random() * from.length)];
+    try { localStorage.setItem('kyh_lastfact_' + (area || 'any'), f.id); } catch (e) {}
+    return f;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shareText(f) {
