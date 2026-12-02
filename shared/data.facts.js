@@ -4,7 +4,7 @@
    status 'ready' = quote checked against the live page on `checked`; 'verify' = needs a look before use.
    `area`: tests | routine | diet | avoid.  `when`: optional audience filter (sex, minAge, smoker).
    Approved sources: see FACT_APPROVED_SOURCES below; tools/check_facts.py fails any fact whose source org is not on it. */
-window.FACT_APPROVED_SOURCES = ['American Cancer Society', 'American Heart Association', 'American Diabetes Association', 'NIH Office of Dietary Supplements', 'NIH NCCIH', 'NIH NIDDK', 'NIH NHLBI', 'NIH NEI', 'NIH NIAMS', 'NIH NIA', 'Arthritis Foundation', 'ICMR-NIN'];
+window.FACT_APPROVED_SOURCES = ['American Cancer Society', 'American Heart Association', 'American Diabetes Association', 'NIH Office of Dietary Supplements', 'NIH NCCIH', 'NIH NIDDK', 'NIH NHLBI', 'NIH NEI', 'NIH NIAMS', 'NIH NIA', 'Arthritis Foundation', 'ICMR-NIN', 'Cleveland Clinic', 'Mayo Clinic'];
 window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
 
 (function () {
@@ -75,23 +75,27 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       quote2: 'At first, glaucoma doesn\u2019t usually have any symptoms.',
       source: { org: 'NIH NEI', title: 'Glaucoma', url: 'https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma', pageDate: 'Reviewed July 28, 2020' },
       hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
-    { id: 'aha-heart-fist', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart is about the size of your fist',
-      claim: 'The American Heart Association says the normal heart is a strong, hard-working pump made of muscle tissue, about the size of a person\u2019s fist. It has four chambers: two upper atria and two lower ventricles.',
-      quote: 'It\u2019s about the size of a person\u2019s fist.',
-      quote2: 'The upper two chambers are the atria, and the lower two are the ventricles',
-      source: { org: 'American Heart Association', title: 'How the Healthy Heart Works', url: 'https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/how-the-healthy-heart-works', pageDate: 'Reviewed April 13, 2026' },
+
+    { id: 'cc-heart-5-7-litres', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart pumps nearly 6 litres of blood every minute',
+      claim: 'Cleveland Clinic says each minute your heart pumps nearly 1.5 gallons (5.7 liters) of blood.',
+      quote: 'Each minute, your heart pumps nearly 1.5 gallons (5.7 liters) of blood.',
+      source: { org: 'Cleveland Clinic', title: '30 Facts About Your Heart', url: 'https://health.clevelandclinic.org/facts-about-the-heart', pageDate: 'Published Aug 22, 2023' },
       hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
-    { id: 'aha-heart-valves', area: 'tests', topic: 'body', kind: 'fact', headline: 'Four valves keep your blood moving one way',
-      claim: 'The American Heart Association says blood is pumped through the chambers aided by four heart valves, which open and close to let blood flow in only one direction. The mitral valve normally has two flaps; the other heart valves have three.',
-      quote: 'The valves open and close to let the blood flow in only one direction.',
-      quote2: 'The mitral valve normally has two flaps. The other heart valves have three.',
-      source: { org: 'American Heart Association', title: 'How the Healthy Heart Works', url: 'https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/how-the-healthy-heart-works', pageDate: 'Reviewed April 13, 2026' },
+    { id: 'cc-heart-100k-beats', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart beats about 100,000 times a day',
+      claim: 'Cleveland Clinic says your heart beats about 100,000 times per day.',
+      quote: 'Your heart beats about 100,000 times per day.',
+      source: { org: 'Cleveland Clinic', title: '30 Facts About Your Heart', url: 'https://health.clevelandclinic.org/facts-about-the-heart', pageDate: 'Published Aug 22, 2023' },
       hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
-    { id: 'nhlbi-two-sides', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart sends blood to the lungs, then out to the body',
-      claim: 'NHLBI says oxygen-poor blood from the body enters the heart\u2019s right atrium and is pumped to the right ventricle, which pumps it to your lungs. The oxygen-rich blood then enters the left atrium and is pumped to the left ventricle.',
-      quote: 'The blood enters the heart\u2019s right atrium and is pumped to your right ventricle, which in turn pumps the blood to your lungs.',
-      quote2: 'The oxygen-rich blood from the lungs then enters the left atrium and is pumped to the left ventricle.',
-      source: { org: 'NIH NHLBI', title: 'How the Heart Works: Blood Flow', url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow', pageDate: 'Updated June 25, 2025' },
+    { id: 'cc-heart-60k-miles', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your blood travels through about 60,000 miles of vessels',
+      claim: 'Cleveland Clinic says your heart pumps blood through about 60,000 miles (96,000 kilometers) of blood vessels.',
+      quote: 'Your heart pumps blood through about 60,000 miles (96,000 kilometers) of blood vessels.',
+      source: { org: 'Cleveland Clinic', title: '30 Facts About Your Heart', url: 'https://health.clevelandclinic.org/facts-about-the-heart', pageDate: 'Published Aug 22, 2023' },
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'mayo-liver-regrows', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your liver can regrow after damage',
+      claim: 'Mayo Clinic says the liver can regenerate after damage and regrow to typical size even after 90% of it has been removed.',
+      quote: 'It can regenerate after damage and regrow to typical size even after 90% of it has been removed.',
+      source: { org: 'Mayo Clinic', title: 'What Mayo Clinic experts wish you knew about your liver', url: 'https://www.mayoclinic.org/cpt-20530154', pageDate: 'No date on the page; our review date 2 Dec 2026' },
+      caveat: 'Damage still needs care: the page notes some foods and viruses make it harder for the liver to do its job.',
       hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
 
     /* ---- routine ---- */
