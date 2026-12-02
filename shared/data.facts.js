@@ -14,7 +14,7 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
   var ACS_DIET = { org: 'American Cancer Society', title: 'Guideline for Diet and Physical Activity for Cancer Prevention', url: 'https://www.cancer.org/cancer/risk-prevention/diet-physical-activity/acs-guidelines-nutrition-physical-activity-cancer-prevention.html', pageDate: 'No date on the page; record our own review date' };
   var ICMR = 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf';
   function hook(text, cta) { return { text: text, cta: cta, target: 'profile.html' }; }
-  var T = '2026-11-22';
+  var T = '2026-11-22', T2 = '2026-12-02';
 
   window.FACTS = [
     /* ---- tests ---- */
@@ -48,6 +48,51 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       quote: 'for all people beginning at age 45 years', source: AHA_SCREEN,
       caveat: 'The page also mentions earlier testing for overweight adults with another cardiovascular risk factor.', when: { minAge: 40 },
       hook: hook('See whether a blood sugar check (HbA1c) is on your list.', 'Get my starter list'), status: 'ready', checked: T },
+
+    /* ---- body and tests, added 2026-12-02 (quotes read on the live pages that day) ---- */
+    { id: 'niddk-nephrons', area: 'tests', topic: 'body', kind: 'fact', headline: 'Each kidney has about a million tiny filters',
+      claim: 'NIDDK says each of your kidneys is made up of about a million filtering units called nephrons, and healthy kidneys filter about a half cup of blood every minute.',
+      quote: 'Each of your kidneys is made up of about a million filtering units called nephrons.',
+      quote2: 'Healthy kidneys filter about a half cup of blood every minute',
+      source: { org: 'NIH NIDDK', title: 'Your Kidneys & How They Work', url: 'https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work', pageDate: 'Reviewed June 2018' },
+      hook: hook('See whether a kidney check is on your list.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'niddk-ckd-tests', area: 'tests', topic: 'body', kind: 'fact', headline: 'Kidney disease is checked with a blood and a urine test',
+      claim: 'NIDDK says providers check for kidney disease with a blood test that shows how well your kidneys are filtering (GFR) and a urine test for albumin. If you have diabetes, get checked every year.',
+      quote: 'If you have diabetes, get checked every year.',
+      quote2: 'a urine test to check for albumin.',
+      source: { org: 'NIH NIDDK', title: 'Chronic Kidney Disease Tests & Diagnosis', url: 'https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/tests-diagnosis', pageDate: 'Reviewed October 2016' },
+      caveat: 'With high blood pressure, heart disease or a family history of kidney failure, the page says to ask your provider how often.',
+      hook: hook('See whether a kidney check is on your list.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'niddk-a1c', area: 'tests', topic: 'body', kind: 'fact', headline: 'HbA1c shows your sugar over the last 3 months, no fasting needed',
+      claim: 'NIDDK says the A1C test reflects your average blood glucose levels over the past 3 months, and you do not have to fast before the blood draw.',
+      quote: 'reflects your average blood glucose levels over the past 3 months',
+      quote2: 'You don\u2019t have to fast before having your blood drawn for an A1C test',
+      source: { org: 'NIH NIDDK', title: 'The A1C Test & Diabetes', url: 'https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test', pageDate: 'Reviewed April 2018' },
+      hook: hook('See whether a blood sugar check (HbA1c) is on your list.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'nei-glaucoma-silent', area: 'tests', topic: 'body', kind: 'fact', headline: 'Glaucoma is usually silent at first',
+      claim: 'The National Eye Institute says glaucoma does not usually have symptoms at first, and the only way to find out if you have it is a comprehensive dilated eye exam.',
+      quote: 'The only way to find out if you have glaucoma is to get a comprehensive dilated eye exam.',
+      quote2: 'At first, glaucoma doesn\u2019t usually have any symptoms.',
+      source: { org: 'NIH NEI', title: 'Glaucoma', url: 'https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/glaucoma', pageDate: 'Reviewed July 28, 2020' },
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'aha-heart-fist', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart is about the size of your fist',
+      claim: 'The American Heart Association says the normal heart is a strong, hard-working pump made of muscle tissue, about the size of a person\u2019s fist. It has four chambers: two upper atria and two lower ventricles.',
+      quote: 'It\u2019s about the size of a person\u2019s fist.',
+      quote2: 'The upper two chambers are the atria, and the lower two are the ventricles',
+      source: { org: 'American Heart Association', title: 'How the Healthy Heart Works', url: 'https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/how-the-healthy-heart-works', pageDate: 'Reviewed April 13, 2026' },
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'aha-heart-valves', area: 'tests', topic: 'body', kind: 'fact', headline: 'Four valves keep your blood moving one way',
+      claim: 'The American Heart Association says blood is pumped through the chambers aided by four heart valves, which open and close to let blood flow in only one direction. The mitral valve normally has two flaps; the other heart valves have three.',
+      quote: 'The valves open and close to let the blood flow in only one direction.',
+      quote2: 'The mitral valve normally has two flaps. The other heart valves have three.',
+      source: { org: 'American Heart Association', title: 'How the Healthy Heart Works', url: 'https://www.heart.org/en/health-topics/congenital-heart-defects/about-congenital-heart-defects/how-the-healthy-heart-works', pageDate: 'Reviewed April 13, 2026' },
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
+    { id: 'nhlbi-two-sides', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your heart sends blood to the lungs, then out to the body',
+      claim: 'NHLBI says oxygen-poor blood from the body enters the heart\u2019s right atrium and is pumped to the right ventricle, which pumps it to your lungs. The oxygen-rich blood then enters the left atrium and is pumped to the left ventricle.',
+      quote: 'The blood enters the heart\u2019s right atrium and is pumped to your right ventricle, which in turn pumps the blood to your lungs.',
+      quote2: 'The oxygen-rich blood from the lungs then enters the left atrium and is pumped to the left ventricle.',
+      source: { org: 'NIH NHLBI', title: 'How the Heart Works: Blood Flow', url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow', pageDate: 'Updated June 25, 2025' },
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
 
     /* ---- routine ---- */
     { id: 'aha-yoga-heart', area: 'routine', kind: 'fact', headline: 'Yoga may help your heart',
@@ -109,17 +154,19 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
 
     /* ---- body and anatomy, plus liked routine and diet tips: quotes relayed by a page summariser, not yet checked word for word ---- */
     { id: 'niddk-kidneys', area: 'tests', topic: 'body', kind: 'fact', headline: 'Your kidneys filter 150 quarts of blood a day',
-      claim: 'NIDDK says your kidneys filter about 150 quarts of blood in a single day, and only 1 to 2 quarts become urine. The hormones they make help control blood pressure, make red blood cells and keep bones strong.',
+      claim: 'NIDDK says your kidneys filter about 150 quarts of blood in a single day, and only 1 to 2 quarts of that become urine.',
+      quote2: 'Only 1 to 2 quarts become urine.',
       quote: 'In a single day, your kidneys filter about 150 quarts of blood.',
       source: { org: 'NIH NIDDK', title: 'Your Kidneys & How They Work', url: 'https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work', pageDate: 'Reviewed June 2018' },
       caveat: 'Quarts as on the page; 150 quarts is about 140 litres (our conversion).',
-      hook: hook('See whether a kidney check is on your list.', 'Get my starter list'), status: 'verify', checked: T },
+      hook: hook('See whether a kidney check is on your list.', 'Get my starter list'), status: 'ready', checked: T2 },
     { id: 'nhlbi-resting-heart-rate', area: 'tests', topic: 'body', kind: 'fact', headline: 'Check your pulse: 60 to 100 is normal at rest',
-      claim: 'NHLBI says a resting heart rate of 60 to 100 beats per minute is normal. Your heart is about the size of your fist.',
+      claim: 'NHLBI says that at rest, a heart rate of 60 to 100 beats per minute is normal. You can count it from your pulse for 30 seconds and double the number.',
+      quote2: 'Double that number to find out your heart rate or pulse for 1 minute.',
       quote: 'At rest, a heart rate of 60 to 100 beats per minute is normal.',
       source: { org: 'NIH NHLBI', title: 'How the Heart Works: How the Heart Beats', url: 'https://www.nhlbi.nih.gov/health/heart/heart-beats', pageDate: 'Updated June 25, 2025' },
-      caveat: 'The fist-size line is on a second NHLBI page (How the Heart Works, updated March 2022).',
-      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'verify', checked: T },
+      caveat: 'Resting means sitting or lying quietly. A doctor can tell you what is right for you.',
+      hook: hook('See which checks fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T2 },
     { id: 'nei-20-20-20', area: 'routine', topic: 'body', kind: 'fact', headline: 'Rest your eyes: 20-20-20',
       claim: 'The National Eye Institute says that every 20 minutes you can look about 20 feet away for 20 seconds to rest your eyes.',
       quote: 'Every 20 minutes, look about 20 feet away for 20 seconds.',
