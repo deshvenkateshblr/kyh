@@ -6,6 +6,7 @@ Exit code 1 if any fact fails. PDFs are skipped (marked 'skip')."""
 import json, re, subprocess, sys, urllib.request, html
 
 SRC = 'shared/data.facts.js'
+SCR = 'shared/data.screenings.js'
 def load():
     js = "global.window=global;require('./%s');console.log(JSON.stringify(FACTS))" % SRC
     return json.loads(subprocess.check_output(['node', '-e', js]))
@@ -21,6 +22,22 @@ def fetch(url):
 def approved():
     js = "global.window=global;require('./%s');console.log(JSON.stringify(FACT_APPROVED_SOURCES))" % SRC
     return set(json.loads(subprocess.check_output(['node', '-e', js])))
+def check_screenings(pages_cache):
+    """Every row of the age table carries a verbatim quote from its source page. Returns (bad, unreachable)."""
+    js = "global.window=global;require('./%s');console.log(JSON.stringify(SCREENINGS))" % SCR
+    d = json.loads(subprocess.check_output(['node', '-e', js]))
+    items = [(g['label'] + ': ' + it['name'], it['src'], it['q']) for g in d['groups'] for it in g['items']]
+    items.append(('lead', d['leadFact']['src'], d['leadFact']['q']))
+    bad, unreachable = [], []
+    for label, key, q in items:
+        url = d['sources'][key]['url']
+        if url not in pages_cache:
+            try: pages_cache[url] = norm(fetch(url))
+            except Exception as e: pages_cache[url] = None; print('WARN ', 'table', url, 'cannot fetch', str(e)[:60])
+        if pages_cache[url] is None: unreachable.append(label); continue
+        if norm(q) not in pages_cache[url]: print('FAIL ', 'table row', label, 'quote not found:', q[:70]); bad.append(label)
+    if not bad and not unreachable: print('ok   ', 'age table:', len(items), 'rows')
+    return bad, unreachable
 def main():
     fix = '--fix' in sys.argv
     bad = []; unreachable = []
@@ -40,6 +57,8 @@ def main():
         missing = [q for q in quotes if norm(q) not in page]
         if missing: print('FAIL ', f['id'], 'quote not found:', missing[0][:70]); bad.append(f['id'])
         else: print('ok   ', f['id'])
+    sb, su = check_screenings({})
+    bad += sb; unreachable += su
     if bad and fix:
         s = open(SRC).read()
         for i in bad:

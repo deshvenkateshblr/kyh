@@ -32,8 +32,7 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function shareText(f) {
     var base = (window.FACTS_SHARE_BASE || '') + '?ref=fact-' + f.id;
-    return (f.kind === 'myth' ? 'Myth check: ' : 'Did you know? ') + f.headline + '\n' + f.claim +
-      '\nSource: ' + f.source.org + ' (' + f.source.url + ')\n\n' + f.hook.text + ' ' + base;
+    return f.headline + '\n' + f.claim + '\n\n' + f.hook.text + ' ' + base;
   }
 
   /* One share routine for every Share button: system share sheet when the browser has one, otherwise a small
@@ -76,22 +75,15 @@
       '<div class="fact-kicker">' + (f.kind === 'myth' ? 'Myth check' : 'Did you know?') + '</div>' +
       '<h3 class="fact-head">' + esc(f.headline) + '</h3>' +
       '<p class="fact-body">' + esc(f.claim) + '</p>' +
-      '<p class="fact-src">Source: <a href="' + esc(f.source.url) + '" target="_blank" rel="noopener">' + esc(f.source.org) + ', ' + esc(f.source.title) + '</a>' +
-      (f.caveat ? '. ' + esc(f.caveat) : '') + '</p>' +
+      '<p class="fact-src">Source: <a href="' + esc(f.source.url) + '" target="_blank" rel="noopener">' + esc(f.source.org) + '</a></p>' +
       '<div class="fact-actions" id="fact-actions"></div>';
     wrap.appendChild(card);
     main.insertAdjacentElement('afterend', wrap);
     var text = shareText(f), link = (window.FACTS_SHARE_BASE || '') + '?ref=fact-' + f.id;
-    var xText = (f.kind === 'myth' ? 'Myth check: ' : 'Did you know? ') + f.headline + '. ' + f.hook.text + ' (' + f.source.org + ')';
     var box = document.getElementById('fact-actions');
     function btn(label, id, secondary) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn' + (secondary ? ' secondary' : ''); b.textContent = label; box.appendChild(b); return b; }
-    var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.share;
-    if (phone) {
-      var sb = btn('Share this', 'fact-share'); sb.addEventListener('click', function () { window.KYH_SHARE({ title: f.headline, text: text.replace(' ' + link, ''), url: link }, sb); });
-    } else {
-      btn('Share on WhatsApp', 'fact-wa').addEventListener('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); });
-      btn('Share on X', 'fact-x', true).addEventListener('click', function () { window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(xText) + '&url=' + encodeURIComponent(link), '_blank', 'noopener'); });
-    }
+    var sb = btn('Share', 'fact-share');
+    sb.addEventListener('click', function () { window.KYH_SHARE({ title: f.headline, text: text.replace(' ' + link, ''), url: link }, sb); });
   }
   function init() { var f = pick(AREA_BY_PAGE[page]); if (f) mount(f); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
