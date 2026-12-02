@@ -30,6 +30,37 @@
     return (f.kind === 'myth' ? 'Myth check: ' : 'Did you know? ') + f.headline + '\n' + f.claim +
       '\nSource: ' + f.source.org + ' (' + f.source.url + ')\n\n' + f.hook.text + ' ' + base;
   }
+
+  /* One share routine for every Share button: system share sheet when the browser has one, otherwise a small
+     menu (WhatsApp, Copy link). Never fails silently: a blocked pop-up or refused clipboard falls back to a visible message. */
+  function copyText(s) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s);
+    return new Promise(function (ok, no) {
+      try { var ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); var d = document.execCommand('copy'); ta.remove(); d ? ok() : no(); } catch (e) { no(e); }
+    });
+  }
+  function shareMenu(anchor, o) {
+    var old = document.getElementById('kyh-share-menu'); if (old) old.remove();
+    var m = document.createElement('div'); m.id = 'kyh-share-menu'; m.setAttribute('role', 'group'); m.setAttribute('aria-label', 'Share options');
+    m.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0;';
+    var msg = document.createElement('span'); msg.setAttribute('role', 'status'); msg.style.cssText = 'font-size:13px;';
+    function b(label, fn) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn secondary'; x.textContent = label; x.addEventListener('click', fn); m.appendChild(x); return x; }
+    b('WhatsApp', function () {
+      var w = window.open('https://wa.me/?text=' + encodeURIComponent(o.text + ' ' + o.url), '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} } else msg.textContent = 'Your browser blocked the pop-up. Use Copy link instead.';
+    });
+    b('Copy link', function () { copyText(o.url).then(function () { msg.textContent = 'Link copied ✓'; }, function () { msg.textContent = 'Could not copy. The link is ' + o.url; }); });
+    var cl = b('Close', function () { m.remove(); }); cl.style.border = '0';
+    m.appendChild(msg);
+    (anchor.parentNode || document.body).insertAdjacentElement('afterend', m);
+  }
+  window.KYH_SHARE = function (o, anchor) {
+    var data = { title: o.title || 'KYH: Know Your Health', text: o.text, url: o.url };
+    if (navigator.share) {
+      return navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
+    }
+    shareMenu(anchor || document.body, o); return Promise.resolve();
+  };
   function flash(btn, msg) { var o = btn.textContent; btn.textContent = msg; setTimeout(function () { btn.textContent = o; }, 1600); }
   function mount(f) {
     var main = document.querySelector('main'); if (!main || document.getElementById('fact-card')) return;
@@ -51,7 +82,7 @@
     function btn(label, id, secondary) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn' + (secondary ? ' secondary' : ''); b.textContent = label; box.appendChild(b); return b; }
     var phone = window.matchMedia && matchMedia('(pointer:coarse)').matches && navigator.share;
     if (phone) {
-      btn('Share this', 'fact-share').addEventListener('click', function () { navigator.share({ title: f.headline, text: text }).catch(function () {}); });
+      var sb = btn('Share this', 'fact-share'); sb.addEventListener('click', function () { window.KYH_SHARE({ title: f.headline, text: text.replace(' ' + link, ''), url: link }, sb); });
     } else {
       btn('Share on WhatsApp', 'fact-wa').addEventListener('click', function () { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); });
       btn('Share on X', 'fact-x', true).addEventListener('click', function () { window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(xText) + '&url=' + encodeURIComponent(link), '_blank', 'noopener'); });
