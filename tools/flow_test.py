@@ -447,6 +447,16 @@ def fact_cards(browser, base):
     page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
     page.click('#fact-share'); page.wait_for_timeout(300)
     check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\/f\/[a-z0-9-]+\.html/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
+    h0 = page.locator('#fact-card .fact-head').inner_text()
+    page.click('#fact-next'); h1 = page.locator('#fact-card .fact-head').inner_text()
+    page.click('#fact-prev'); h2 = page.locator('#fact-card .fact-head').inner_text()
+    check(h1 != h0 and h2 == h0, 'fact card Next and Previous step through the items and back')
+    page.click('#fact-prev'); page.click('#fact-next')
+    cnt = page.locator('.fact-count').inner_text().strip()
+    page.evaluate("() => { window.__fs = null; }"); page.click('#fact-next'); page.click('#fact-share'); page.wait_for_timeout(300)
+    shown = page.locator('#fact-card .fact-head').inner_text().strip()
+    check(bool(page.evaluate("(h) => !!window.__fs && window.__fs.text.includes(h)", shown)) and cnt.split(' / ')[1].isdigit(), 'after browsing, Share sends the item on screen; counter shows position', cnt)
+    check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), 'fact card with arrows fits a 390px phone')
     seen = []
     for _ in range(8):
         page.goto(base + '/diagnostics.html'); page.wait_for_selector('#fact-card', state='attached', timeout=15000)
