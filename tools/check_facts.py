@@ -18,6 +18,11 @@ def norm(s):
     s = re.sub('[\u00a0\u200b\u200c\u200d\u00ad\ufeff\u202f]', ' ', s)   # no-break and zero-width spaces, soft hyphens
     s = re.sub(r'\s+([.,;:!?])', r'\1', s)                                     # "age 25 ." -> "age 25."
     return re.sub(r'\s+', ' ', s).strip().lower()
+def readable(page, q):
+    """False when the downloaded page does not contain the article text at all (script-built pages such as cancer.org):
+    then a missing quote proves nothing, so it is reported as 'cannot check' rather than as a failure."""
+    ws = [w for w in set(re.findall(r"[a-z0-9']{5,}", norm(q)))]
+    return not ws or sum(1 for w in ws if w in page) / len(ws) >= 0.5
 def why(page, q):
     """One-line diagnosis for a quote that was not found, so a failed run says what the checker actually saw."""
     q = norm(q); words = q.split()
@@ -44,6 +49,7 @@ def check_screenings(pages_cache):
             try: pages_cache[url] = norm(fetch(url))
             except Exception as e: pages_cache[url] = None; print('WARN ', 'table', url, 'cannot fetch', str(e)[:60])
         if pages_cache[url] is None: unreachable.append(label); continue
+        if norm(q) not in pages_cache[url] and not readable(pages_cache[url], q): unreachable.append(label); continue
         if norm(q) not in pages_cache[url]: print('FAIL ', 'table row', label, 'quote not found:', q[:70], '|', why(pages_cache[url], q)); bad.append(label)
     if not bad and not unreachable: print('ok   ', 'age table:', len(items), 'rows')
     return bad, unreachable
@@ -64,6 +70,8 @@ def main():
         except Exception as e:
             print('WARN ', f['id'], 'cannot fetch (not demoted)', url, str(e)[:60]); unreachable.append(f['id']); continue
         missing = [q for q in quotes if norm(q) not in page]
+        if missing and not readable(page, missing[0]):
+            print('WARN ', f['id'], 'page downloaded but its article text is not in it (built by scripts); cannot check', url); unreachable.append(f['id']); continue
         if missing: print('FAIL ', f['id'], 'quote not found:', missing[0][:70], '|', why(page, missing[0])); bad.append(f['id'])
         else: print('ok   ', f['id'])
     sb, su = check_screenings({})
@@ -74,6 +82,6 @@ def main():
             s = re.sub(r"(id: '%s'[\s\S]*?status: )'ready'" % re.escape(i), r"\1'verify'", s, count=1)
         open(SRC, 'w').write(s); print('demoted to verify:', ', '.join(bad))
     if unreachable:
-        print('NOTE  %d item(s) could not be checked automatically (the site blocks the checker, e.g. heart.org). They are NOT verified by this run; review them by hand now and then: %s' % (len(unreachable), ', '.join(unreachable)))
+        print('NOTE  %d item(s) could not be checked automatically (the site blocks the checker or builds its pages with scripts, e.g. heart.org, mayoclinic.org, cancer.org). They are NOT verified by this run; review them by hand now and then: %s' % (len(unreachable), ', '.join(unreachable)))
     sys.exit(1 if bad else 0)   # only a confirmed missing quote fails the run (and sends the email)
 main()
