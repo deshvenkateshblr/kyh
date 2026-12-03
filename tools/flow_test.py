@@ -443,7 +443,7 @@ def fact_cards(browser, base):
         if area:
             ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t); }", area)
             check(ok, f'fact card on {pg} comes from the {area} facts')
-    page.evaluate("() => { window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
+    page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
     page.click('#fact-share'); page.wait_for_timeout(300)
     check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\\?ref=fact-/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
     seen = []
@@ -527,11 +527,16 @@ def honest_flow(browser, base):
     body = page.inner_text('main')
     check('Done' not in [b.strip() for b in page.eval_on_selector_all('main .btn', 'els => els.map(e => e.textContent)')], 'summary: no Done button that sends people home')
     check(page.locator('#btn-share-kyh').count() == 1 and page.locator('#btn-save-findings').count() == 1 and 'print doctor brief' in page.inner_text('.page-footer-nav').lower(), 'summary: finish offers Save, Share and Print')
-    page.evaluate("() => { window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }; }")
+    page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }; }")
     page.click('#btn-share-kyh'); page.wait_for_timeout(300)
     check(page.evaluate("() => !!window.__shared && /\\?ref=finish$/.test(window.__shared.text) && !window.__shared.url"), 'summary: Share KYH sends its message with the link inside the text')
-    page.evaluate("() => { navigator.share = undefined; }"); page.click('#btn-share-kyh'); page.wait_for_timeout(300)
-    check(page.locator('#kyh-share-menu button').count() == 3, 'summary: without a share sheet, Share KYH offers WhatsApp, Copy link and Close')
+    page.reload(); page.wait_for_selector('#btn-share-kyh')
+    page.evaluate("() => { window.__open = []; window.open = (u) => { window.__open.push(u); return {}; }; navigator.share = d => Promise.resolve(); }")
+    page.click('#btn-share-kyh'); page.wait_for_timeout(300)
+    labels = [x.lower() for x in page.locator('#kyh-share-menu button').all_inner_texts()]
+    check(labels == ['whatsapp', 'post on x', 'copy link', 'more options', 'close'], 'summary on a computer: Share KYH offers WhatsApp, X, Copy link and More options', str(labels))
+    page.click('#kyh-share-menu button:has-text("Post on X")'); page.wait_for_timeout(200)
+    check(page.evaluate("() => window.__open.length === 1 && /x\\.com\\/intent\\/post\\?text=.+&url=.+finish/.test(window.__open[0])"), 'Post on X opens X with the message and the link')
     check('Three ready-to-copy prompts' in page.inner_text('#panel-ai') or page.evaluate("() => document.getElementById('panel-ai').textContent.includes('Three ready-to-copy prompts')"), 'summary: AI prompt copy says three')
     opt = page.eval_on_selector('#ai-prompt-select option', 'e => e.textContent')
     n = page.eval_on_selector_all('#ai-prompt-select option', 'els => els.length')

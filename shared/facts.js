@@ -53,17 +53,28 @@
       var w = window.open('https://wa.me/?text=' + encodeURIComponent(o.text + ' ' + o.url), '_blank');
       if (w) { try { w.opener = null; } catch (e) {} } else msg.textContent = 'Your browser blocked the pop-up. Use Copy link instead.';
     });
-    b('Copy link', function () { copyText(o.url).then(function () { msg.textContent = 'Link copied ✓'; }, function () { msg.textContent = 'Could not copy. The link is ' + o.url; }); });
+    b('Post on X', function () {
+      var w = window.open('https://x.com/intent/post?text=' + encodeURIComponent(o.text) + '&url=' + encodeURIComponent(o.url), '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} } else msg.textContent = 'Your browser blocked the pop-up. Use Copy link instead.';
+    });
+    b('Copy link', function () { copyText(o.url).then(function () { msg.textContent = 'Link copied \u2713'; }, function () { msg.textContent = 'Could not copy. The link is ' + o.url; }); });
+    if (navigator.share) b('More options', function () { sheet(o).catch(function () {}); });
     var cl = b('Close', function () { m.remove(); }); cl.style.border = '0';
     m.appendChild(msg);
     (anchor.parentNode || document.body).insertAdjacentElement('afterend', m);
   }
+  function sheet(o) {
+    /* The link goes inside the text and no separate `url` is sent: some share targets keep only the `url` field
+       and drop the text, which left people with a bare link. */
+    return navigator.share({ title: o.title || 'KYH: Know Your Health', text: o.text + '\n\n' + o.url });
+  }
+  /* Phones: the system share sheet (it lists the apps installed there, X included).
+     Computers: our own menu, because the Windows and Mac sheets only list installed apps and leave out X;
+     "More options" still opens the system sheet from there. */
   window.KYH_SHARE = function (o, anchor) {
-    /* The link goes inside the text and no separate `url` is sent: some share targets (X, some desktop share sheets)
-       keep only the `url` field and drop the text, which left people with a bare link. */
-    var data = { title: o.title || 'KYH: Know Your Health', text: o.text + '\n\n' + o.url };
-    if (navigator.share) {
-      return navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
+    var phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (navigator.share && phone) {
+      return sheet(o).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
     }
     shareMenu(anchor || document.body, o); return Promise.resolve();
   };
