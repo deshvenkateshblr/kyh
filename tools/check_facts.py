@@ -13,8 +13,17 @@ def load():
 def norm(s):
     s = html.unescape(re.sub(r'<(script|style)[\s\S]*?</\1>', ' ', s))
     s = re.sub(r'<[^>]+>', ' ', s)
-    s = s.replace('’', "'").replace('‘', "'").replace('“', '"').replace('”', '"').replace(' ', ' ')
-    return re.sub(r'\s+', ' ', s).lower()
+    s = s.replace('\u2019', "'").replace('\u2018', "'").replace('\u201c', '"').replace('\u201d', '"')
+    s = re.sub('[\u2010\u2011\u2012\u2013\u2014\u2212]', '-', s)          # every kind of dash and hyphen
+    s = re.sub('[\u00a0\u200b\u200c\u200d\u00ad\ufeff\u202f]', ' ', s)   # no-break and zero-width spaces, soft hyphens
+    s = re.sub(r'\s+([.,;:!?])', r'\1', s)                                     # "age 25 ." -> "age 25."
+    return re.sub(r'\s+', ' ', s).strip().lower()
+def why(page, q):
+    """One-line diagnosis for a quote that was not found, so a failed run says what the checker actually saw."""
+    q = norm(q); words = q.split()
+    i = page.find(' '.join(words[:4])) if len(words) >= 4 else -1
+    hit = ('first words found, text there: ...%s...' % page[i:i + len(q) + 40]) if i >= 0 else 'first words not on the page'
+    return 'page text %d chars; %s' % (len(page), hit)
 def fetch(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (KYH fact checker)'})
     with urllib.request.urlopen(req, timeout=30) as r:
