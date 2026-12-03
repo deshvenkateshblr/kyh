@@ -16,16 +16,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'f')
 os.makedirs(OUT, exist_ok=True)
 
-js = "global.window=global;require('%s/shared/data.facts.js');console.log(JSON.stringify(FACTS))" % ROOT
-facts = [f for f in json.loads(subprocess.check_output(['node', '-e', js])) if f.get('status') == 'ready']
+js = ("global.window=global;require('%s/shared/data.facts.js');require('%s/shared/data.explainers.js');"
+      "console.log(JSON.stringify({f:FACTS,x:EXPLAINERS}))") % (ROOT, ROOT)
+data = json.loads(subprocess.check_output(['node', '-e', js]))
+# Explainers are shaped like facts for the page: their `body` plays the part of `claim`.
+facts = [f for f in data['f'] if f.get('status') == 'ready'] + [dict(x, claim=x['body']) for x in data['x']]
+ids = [f['id'] for f in facts]
+assert len(ids) == len(set(ids)), 'fact and explainer ids must be unique: ' + str([i for i in ids if ids.count(i) > 1])
 e = lambda s: html.escape(s, quote=True)
-KICK = {'fact': 'Did you know?', 'myth': 'Myth check'}
+KICK = {'fact': 'Did you know?', 'myth': 'Myth check', 'explainer': 'Plain English'}
 
 def image_html(f):
     import base64
     logo = 'data:image/png;base64,' + base64.b64encode(open(os.path.join(ROOT, 'shared/assets/kyh_logo_final.png'), 'rb').read()).decode()
     size = 68 if len(f['headline']) <= 55 else 56
-    csize = 32 if len(f['claim']) <= 150 else (28 if len(f['claim']) <= 200 else 25)
+    csize = 32 if len(f['claim']) <= 150 else (28 if len(f['claim']) <= 200 else (25 if len(f['claim']) <= 250 else 22))
     return f"""<!doctype html><meta charset=utf-8><style>
 *{{box-sizing:border-box;margin:0}}body{{width:1200px;height:630px;background:#eef0ea;font-family:Georgia,'Times New Roman',serif;color:#182620;position:relative;overflow:hidden}}
 .bar{{position:absolute;left:0;right:0;bottom:0;height:18px;background:#1b7164}}
@@ -71,7 +76,7 @@ h1{{font-size:32px;line-height:1.15;margin:0 0 14px}}p{{margin:0 0 14px}}.cav{{f
 <div class="k">{e(KICK.get(f['kind'], 'Did you know?'))}</div>
 <h1>{e(f['headline'])}</h1><p>{e(f['claim'])}</p>{cav}
 <p class="src">Source: <a href="{e(s['url'])}" rel="noopener">{e(s['org'])}: {e(s['title'])}</a></p>
-<div class="cta"><p>{e(f['hook']['text'])}</p><a class="btn" href="{e(target)}?ref=fact-{e(f['id'])}">{e(f['hook']['cta'])}</a>
+<div class="cta"><p>{e(f['hook']['text'])}</p><a class="btn" href="{e(target)}?ref={'explain' if f['kind'] == 'explainer' else 'fact'}-{e(f['id'])}">{e(f['hook']['cta'])}</a>
 <div class="fine">Free. Private: your answers stay in your browser. Not medical advice.</div></div>
 </main></body></html>"""
 

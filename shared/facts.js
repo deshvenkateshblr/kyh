@@ -19,7 +19,8 @@
   }
   function pick(area) {
     var p = profile();
-    var pool = window.FACTS.filter(function (f) { return f.status === 'ready' && (!area || f.area === area) && applies(f, p); });
+    var pool = window.FACTS.filter(function (f) { return f.status === 'ready' && (!area || f.area === area) && applies(f, p); })
+      .concat((window.EXPLAINERS || []).filter(function (x) { return (!area || x.area === area) && applies(x, p); }));
     if (!pool.length) return null;
     /* A different fact on each visit: random, never the one shown last time on this device (when there is a choice). */
     var last = ''; try { last = localStorage.getItem('kyh_lastfact_' + (area || 'any')) || ''; } catch (e) {}
@@ -79,16 +80,15 @@
     }
     shareMenu(anchor || document.body, o); return Promise.resolve();
   };
-  function flash(btn, msg) { var o = btn.textContent; btn.textContent = msg; setTimeout(function () { btn.textContent = o; }, 1600); }
   function mount(f) {
     var main = document.querySelector('main'); if (!main || document.getElementById('fact-card')) return;
     var wrap = document.createElement('div'); wrap.className = 'fact-wrap';
     var card = document.createElement('aside');
     card.id = 'fact-card'; card.className = 'fact-card'; card.setAttribute('aria-label', 'Did you know');
     card.innerHTML =
-      '<div class="fact-kicker">' + (f.kind === 'myth' ? 'Myth check' : 'Did you know?') + '</div>' +
+      '<div class="fact-kicker">' + (f.kind === 'explainer' ? 'Plain English' : f.kind === 'myth' ? 'Myth check' : 'Did you know?') + '</div>' +
       '<h3 class="fact-head">' + esc(f.headline) + '</h3>' +
-      '<p class="fact-body">' + esc(f.claim) + '</p>' +
+      '<p class="fact-body">' + esc(f.body || f.claim) + '</p>' +
       '<p class="fact-src">Source: <a href="' + esc(f.source.url) + '" target="_blank" rel="noopener">' + esc(f.source.org) + '</a></p>' +
       '<div class="fact-actions" id="fact-actions"></div>';
     wrap.appendChild(card);

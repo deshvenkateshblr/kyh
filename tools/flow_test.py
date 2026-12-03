@@ -441,8 +441,9 @@ def fact_cards(browser, base):
         fid = page.evaluate("() => document.querySelector('#fact-card .fact-src a').href")
         check(page.locator('#fact-card .fact-head').inner_text().strip() != '' and fid.startswith('http'), f'fact card on {pg} has headline and source link', fid)
         if area:
-            ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t); }", area)
-            check(ok, f'fact card on {pg} comes from the {area} facts')
+            ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t) || EXPLAINERS.some(x => x.area === a && x.headline === t); }", area)
+            check(ok, f'card on {pg} is a {area} fact or explainer')
+        check(page.locator('#fact-card').count() == 1, f'{pg} shows exactly one fact or explainer card')
     page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
     page.click('#fact-share'); page.wait_for_timeout(300)
     check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\/f\/[a-z0-9-]+\.html/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
@@ -458,14 +459,17 @@ def fact_cards(browser, base):
     txt = page.evaluate("() => { const f = FACTS.find(x => x.status === 'ready'); return KYH_FACT_SHARE_TEXT(f); }")
     check('vividnova.com/kyh/f/' in txt and txt.count('\n') <= 2 and 'Source' not in txt and 'caveat' not in txt.lower(), 'share text is short: headline, one line asking the reader to act, and the fact\'s own link', txt[-120:])
     import os, re as _re
-    facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').map(f => ({id: f.id, h: f.headline}))")
+    facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => ({id: f.id, h: f.headline}))")
+    ex = page.evaluate("() => ({list: EXPLAINERS, ok: EXPLAINER_APPROVED_SOURCES, ids: FACTS.map(f => f.id)})")
+    exbad = [x['id'] for x in ex['list'] if not (x['source']['org'] in ex['ok'] and x['source']['url'].startswith('https://') and x['body'] and x['headline'] and x['hook']['text'] and x['id'] not in ex['ids'])]
+    check(len(ex['list']) >= 20 and not exbad, 'explainers all have body, headline, hook, an approved source with a link, and an id no fact uses', str(exbad))
     bad = []
     for f in facts_ready:
         hp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'f', f['id'] + '.html')
         if not (os.path.exists(hp) and os.path.exists(hp[:-5] + '.png')): bad.append(f['id'] + ' (missing)'); continue
         h = open(hp, encoding='utf-8').read()
         if ('og:image" content="https://vividnova.com/kyh/f/' + f['id'] + '.png"') not in h or 'summary_large_image' not in h or 'f/' + f['id'] + '.html' not in h: bad.append(f['id'] + ' (tags)')
-    check(not bad, 'every ready fact has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
+    check(not bad, 'every ready fact and explainer has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
     check('52' not in txt and 'Vegetarian' not in txt and 'Female' not in txt, 'share text carries no personal answers')
     check('Source:' in page.locator('.fact-src').inner_text() and 'average risk' not in page.locator('#fact-card').inner_text().lower().split('source:')[1], 'fact card shows only a small source link, no caveat text')
     page.goto(base + '/diagnostics.html'); page.wait_for_selector('#age-screenings', state='attached', timeout=15000)
