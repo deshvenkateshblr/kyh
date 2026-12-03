@@ -59,7 +59,9 @@
     (anchor.parentNode || document.body).insertAdjacentElement('afterend', m);
   }
   window.KYH_SHARE = function (o, anchor) {
-    var data = { title: o.title || 'KYH: Know Your Health', text: o.text, url: o.url };
+    /* The link goes inside the text and no separate `url` is sent: some share targets (X, some desktop share sheets)
+       keep only the `url` field and drop the text, which left people with a bare link. */
+    var data = { title: o.title || 'KYH: Know Your Health', text: o.text + '\n\n' + o.url };
     if (navigator.share) {
       return navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
     }

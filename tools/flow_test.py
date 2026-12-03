@@ -443,6 +443,9 @@ def fact_cards(browser, base):
         if area:
             ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t); }", area)
             check(ok, f'fact card on {pg} comes from the {area} facts')
+    page.evaluate("() => { window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
+    page.click('#fact-share'); page.wait_for_timeout(300)
+    check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\\?ref=fact-/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
     seen = []
     for _ in range(8):
         page.goto(base + '/diagnostics.html'); page.wait_for_selector('#fact-card', state='attached', timeout=15000)
@@ -526,7 +529,7 @@ def honest_flow(browser, base):
     check(page.locator('#btn-share-kyh').count() == 1 and page.locator('#btn-save-findings').count() == 1 and 'print doctor brief' in page.inner_text('.page-footer-nav').lower(), 'summary: finish offers Save, Share and Print')
     page.evaluate("() => { window.__shared = null; navigator.share = d => { window.__shared = d; return Promise.resolve(); }; }")
     page.click('#btn-share-kyh'); page.wait_for_timeout(300)
-    check(page.evaluate("() => !!window.__shared && /\\?ref=finish$/.test(window.__shared.url)"), 'summary: Share KYH opens the share sheet with the app link')
+    check(page.evaluate("() => !!window.__shared && /\\?ref=finish$/.test(window.__shared.text) && !window.__shared.url"), 'summary: Share KYH sends its message with the link inside the text')
     page.evaluate("() => { navigator.share = undefined; }"); page.click('#btn-share-kyh'); page.wait_for_timeout(300)
     check(page.locator('#kyh-share-menu button').count() == 3, 'summary: without a share sheet, Share KYH offers WhatsApp, Copy link and Close')
     check('Three ready-to-copy prompts' in page.inner_text('#panel-ai') or page.evaluate("() => document.getElementById('panel-ai').textContent.includes('Three ready-to-copy prompts')"), 'summary: AI prompt copy says three')
