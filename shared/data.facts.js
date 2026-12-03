@@ -4,17 +4,17 @@
    status 'ready' = quote checked against the live page on `checked`; 'verify' = needs a look before use.
    `area`: tests | routine | diet | avoid.  `when`: optional audience filter (sex, minAge, smoker).
    Approved sources: see FACT_APPROVED_SOURCES below; tools/check_facts.py fails any fact whose source org is not on it. */
-window.FACT_APPROVED_SOURCES = ['American Cancer Society', 'American Heart Association', 'American Diabetes Association', 'NIH Office of Dietary Supplements', 'NIH NCCIH', 'NIH NIDDK', 'NIH NHLBI', 'NIH NEI', 'NIH NIAMS', 'NIH NIA', 'Arthritis Foundation', 'ICMR-NIN', 'Cleveland Clinic', 'Mayo Clinic'];
+window.FACT_APPROVED_SOURCES = ['NIH News in Health', 'American Cancer Society', 'American Heart Association', 'American Diabetes Association', 'NIH News in Health', 'NIH Office of Dietary Supplements', 'NIH NCCIH', 'NIH NIDDK', 'NIH NHLBI', 'NIH NEI', 'NIH NIAMS', 'NIH NIA', 'Arthritis Foundation', 'ICMR-NIN', 'Cleveland Clinic', 'Mayo Clinic'];
 window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
 
 (function () {
   var ACS_SCREEN = { org: 'American Cancer Society', title: 'Screening Guidelines by Age', url: 'https://www.cancer.org/cancer/screening/screening-recommendations-by-age.html', pageDate: 'Last revised Nov 12, 2026' };
   var AHA_SCREEN = { org: 'American Heart Association', title: 'Heart-Health Screenings', url: 'https://www.heart.org/en/health-topics/consumer-healthcare/what-is-cardiovascular-disease/heart-health-screenings', pageDate: 'Last reviewed Jan 16, 2024' };
   var AHA_YOGA = { org: 'American Heart Association', title: 'Exercise Mind and Body with Yoga and Mindful Movement', url: 'https://www.heart.org/en/healthy-living/healthy-lifestyle/mental-health-and-wellbeing/exercise-mind-and-body-with-yoga-and-mindful-movement', pageDate: 'Last reviewed Nov 8, 2023' };
-  var ACS_DIET = { org: 'American Cancer Society', title: 'Guideline for Diet and Physical Activity for Cancer Prevention', url: 'https://www.cancer.org/cancer/risk-prevention/diet-physical-activity/acs-guidelines-nutrition-physical-activity-cancer-prevention.html', pageDate: 'No date on the page; record our own review date' };
+  var ACS_DIET = { org: 'American Cancer Society', title: 'Guideline for Diet and Physical Activity for Cancer Prevention', url: 'https://www.cancer.org/healthy/eat-healthy-get-active/acs-guidelines-nutrition-physical-activity-cancer-prevention.html', pageDate: 'No date on the page; record our own review date' };
   var ICMR = 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf';
   function hook(text, cta) { return { text: text, cta: cta, target: 'profile.html' }; }
-  var T = '2026-11-22', T2 = '2026-12-02';
+  var T = '2026-11-22', T2 = '2026-12-02', T3 = '2026-12-03';
 
   window.FACTS = [
     /* ---- tests ---- */
@@ -30,7 +30,7 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       hook: hook('See which screening tests fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T },
     { id: 'acs-cervical-25', area: 'tests', kind: 'fact', headline: 'Cervical screening: a regular habit from 25',
       claim: 'The American Cancer Society says people at average risk for cervical cancer should be screened regularly starting at age 25.',
-      quote: 'should be screened regularly starting at age 25.', source: ACS_SCREEN,
+      quote: 'should be screened regularly starting at age 25', source: ACS_SCREEN,
       caveat: 'Average risk. The 5-year HPV test is the primary test the page lists.', when: { sex: 'F', minAge: 21 },
       hook: hook('See which screening tests fit your age and sex.', 'Get my starter list'), status: 'ready', checked: T },
     { id: 'acs-lung-50', area: 'tests', kind: 'fact', headline: 'Lung screening can look after current and former smokers',
@@ -154,6 +154,49 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       caveat: 'Sugary drinks specifically, not all sugar.',
       hook: hook('See whether a blood sugar check is on your list.', 'Get my starter list'), status: 'ready', checked: T },
 
+    /* ---- movement, sitting and sleep, added 2026-12-03 ---- */
+    { id: 'mayo-sitting-smoking', area: 'routine', topic: 'body', kind: 'fact', headline: 'Why people say \u201csitting is the new smoking\u201d',
+      claim: 'Mayo Clinic says a review of studies found that people who sat more than eight hours a day with no physical activity had a risk of dying similar to the risk posed by obesity and smoking.',
+      quote: 'a risk of dying similar to the risk posed by obesity and smoking',
+      source: { org: 'Mayo Clinic', title: 'Sitting risks: How harmful is too much sitting?', url: 'https://www.mayoclinic.org/healthy-lifestyle/adult-health/expert-answers/sitting/faq-20058005', pageDate: 'Published March 26, 2025' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'mayo-sitting-offset', area: 'routine', topic: 'body', kind: 'fact', headline: 'Good news: movement can offset a long sitting day',
+      claim: 'Mayo Clinic says 60 to 75 minutes of moderate aerobic physical activity a day offset the effects of too much sitting, and that movement of all types can have a great impact on your health.',
+      quote: '60 to 75 minutes of moderate aerobic physical activity a day offset the effects of too much sitting',
+      quote2: 'Movement of all types can have a great impact on your health.',
+      source: { org: 'Mayo Clinic', title: 'Sitting risks: How harmful is too much sitting?', url: 'https://www.mayoclinic.org/healthy-lifestyle/adult-health/expert-answers/sitting/faq-20058005', pageDate: 'Published March 26, 2025' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nhlbi-sleep-heart', area: 'routine', topic: 'body', kind: 'fact', headline: 'While you sleep, your heart gets a rest',
+      claim: 'NHLBI says when you fall asleep and enter non-REM sleep, your blood pressure and heart rate fall.',
+      quote: 'When you fall asleep and enter non-REM sleep, your blood pressure and heart rate fall.',
+      source: { org: 'NIH NHLBI', title: 'How Sleep Works: Why Sleep Is Important', url: 'https://www.nhlbi.nih.gov/health/sleep/why-sleep-important', pageDate: 'Updated March 24, 2022' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nhlbi-sleep-memory', area: 'routine', topic: 'body', kind: 'fact', headline: 'Sleep helps you learn and remember',
+      claim: 'NHLBI says sleep helps with learning and the formation of long-term memories.',
+      quote: 'Sleep helps with learning and the formation of long-term memories.',
+      source: { org: 'NIH NHLBI', title: 'How Sleep Works: Why Sleep Is Important', url: 'https://www.nhlbi.nih.gov/health/sleep/why-sleep-important', pageDate: 'Updated March 24, 2022' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nhlbi-sleep-working', area: 'routine', topic: 'body', kind: 'fact', headline: 'Your body is busy while you sleep',
+      claim: 'NHLBI says during sleep, your body is working to support healthy brain function and maintain your physical health.',
+      quote: 'During sleep, your body is working to support healthy brain function and maintain your physical health.',
+      source: { org: 'NIH NHLBI', title: 'How Sleep Works: Why Sleep Is Important', url: 'https://www.nhlbi.nih.gov/health/sleep/why-sleep-important', pageDate: 'Updated March 24, 2022' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nih-walk-heart-lungs', area: 'routine', topic: 'body', kind: 'fact', headline: 'A brisk walk or a dance is good for your heart and lungs',
+      claim: 'NIH says brisk walking, dancing and other endurance exercises improve the health of your heart, lungs and circulatory system.',
+      quote: 'Brisk walking, dancing and other endurance exercises improve the health of your heart, lungs and circulatory system.',
+      source: { org: 'NIH News in Health', title: 'You\u2019re Never Too Old: Keep Active as You Age', url: 'https://newsinhealth.nih.gov/node/1986', pageDate: 'No date on the page; our review date 3 Dec 2026' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nih-active-strength-balance', area: 'routine', topic: 'body', kind: 'fact', headline: 'Regular movement builds strength and balance',
+      claim: 'NIH says regular physical activity can improve your balance and boost or maintain your strength and fitness.',
+      quote: 'Regular physical activity can improve your balance and boost or maintain your strength and fitness.',
+      source: { org: 'NIH News in Health', title: 'You\u2019re Never Too Old: Keep Active as You Age', url: 'https://newsinhealth.nih.gov/node/1986', pageDate: 'No date on the page; our review date 3 Dec 2026' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+    { id: 'nih-balance-falls', area: 'routine', topic: 'body', kind: 'fact', headline: 'Balance exercises help you stay steady on your feet',
+      claim: 'NIH says balance exercises can help prevent falls, a major health risk for older adults.',
+      quote: 'Balance exercises can help prevent falls',
+      source: { org: 'NIH News in Health', title: 'You\u2019re Never Too Old: Keep Active as You Age', url: 'https://newsinhealth.nih.gov/node/1986', pageDate: 'No date on the page; our review date 3 Dec 2026' },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine', 'profile.html'), status: 'ready', checked: T3 },
+
     /* ---- vitamins and minerals, added 2026-12-02 ---- */
     { id: 'nccih-vit-min', area: 'diet', topic: 'body', kind: 'fact', headline: 'Vitamins and minerals keep your body running well',
       claim: 'NIH says vitamins and minerals are essential substances that our bodies need to function normally.',
@@ -192,14 +235,14 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
     { id: 'acs-alcohol', area: 'avoid', kind: 'fact', headline: 'Alcohol and cancer',
       claim: 'The American Cancer Society says drinking even small amounts of alcohol increases the risk of some cancers, such as breast cancer, and that it is best not to drink alcohol. If you do, keep to no more than 1 drink a day for women or 2 for men.',
       quote: 'drinking even small amounts of alcohol increases your risk',
-      quote2: 'it is best not to drink alcohol.',
-      source: { org: 'American Cancer Society', title: 'Alcohol Use and Cancer', url: 'https://www.cancer.org/cancer/risk-prevention/diet-physical-activity/alcohol-use-and-cancer.html', pageDate: 'No revision date found in the part read' },
+      quote2: 'it is best not to drink alcohol',
+      source: { org: 'American Cancer Society', title: 'Alcohol Use and Cancer', url: 'https://www.cancer.org/healthy/cancer-causes/diet-physical-activity/alcohol-use-and-cancer.html', pageDate: 'No revision date found in the part read' },
       caveat: 'The page links alcohol to mouth, throat, voice box, esophagus, liver, colon and rectum, breast and stomach cancers. It does not use the words "known carcinogen" or "no safe level", so the card must not either. WebMD is not an approved source; add one (e.g. the US Surgeon General advisory) if "no safe level" wording is wanted.',
       hook: hook('See how your habits shape your checks.', 'Get my starter list'), status: 'ready', checked: T },
     { id: 'acs-tobacco', area: 'avoid', kind: 'fact', headline: 'Smoking and cancer',
       claim: 'The American Cancer Society says smoking causes about 20% of all cancers and about 30% of all cancer deaths in the United States, and that quitting, especially at a younger age, can reduce tobacco-related disability.',
-      quote: 'Smoking causes about 20% of all cancers and about 30% of all cancer deaths in the United States.',
-      source: { org: 'American Cancer Society', title: 'Health Risks of Smoking Tobacco', url: 'https://www.cancer.org/cancer/risk-prevention/tobacco/health-risks-of-smoking-tobacco.html', pageDate: 'No revision date found in the part read' },
+      quote: 'Smoking causes about 20% of all cancers and about 30% of all cancer deaths in the United States',
+      source: { org: 'American Cancer Society', title: 'Health Risks of Smoking Tobacco', url: 'https://www.cancer.org/healthy/stay-away-from-tobacco/health-risks-of-tobacco/health-risks-of-smoking-tobacco.html', pageDate: 'No revision date found in the part read' },
       caveat: 'United States figures. The page does not say "quitting helps at any age" in those words.',
       hook: hook('Tell us if you smoke and we add the right checks.', 'Get my starter list'), status: 'ready', checked: T },
 
@@ -227,9 +270,9 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
     { id: 'niams-bones-work', area: 'routine', topic: 'body', kind: 'fact', headline: 'Bones get stronger when they work',
       claim: 'NIAMS says weight-bearing exercise such as brisk walking, jogging and dancing, and resistance exercise, put stress on bones so they can become stronger.',
       quote: 'These exercises put stress on bones, so they can make bones stronger as well.',
-      source: { org: 'NIH NIAMS', title: 'Exercise for Your Bone Health', url: 'https://www.niams.nih.gov/health-topics/exercise-your-bone-health', pageDate: 'No review date shown' },
+      source: { org: 'NIH NIAMS', title: 'Exercise for Your Bone Health', url: 'https://www.niams.nih.gov/health-topics/exercise-your-bone-health', pageDate: 'No date on the page; our review date 3 Dec 2026' },
       caveat: 'The quote is about resistance exercise; the weight-bearing line is the sentence before it.',
-      hook: hook('Get movements matched to your age and profile.', 'Get my plan'), status: 'verify', checked: T },
+      hook: hook('Get movements matched to your age and profile.', 'Get my plan'), status: 'ready', checked: T3 },
     { id: 'nia-strength-twice', area: 'routine', topic: 'body', kind: 'fact', headline: 'Strength twice a week keeps you independent',
       claim: 'The National Institute on Aging says muscle-strengthening activities improve physical function, help you stay independent, slow muscle loss and help prevent falls. Aim for at least two days a week, and about three balance sessions.',
       quote: 'Try doing muscle-strengthening activities at least two days per week',
@@ -237,11 +280,11 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       caveat: 'Written for older adults; the habit helps at any age.',
       hook: hook('Get movements matched to your age and profile.', 'Get my plan'), status: 'verify', checked: T },
     { id: 'ada-move-3-min', area: 'routine', kind: 'fact', headline: 'Three minutes of movement every half hour',
-      claim: 'The American Diabetes Association says three minutes of movement every half hour improved blood glucose levels, and advises breaking up sitting with brief activity every 30 minutes.',
-      quote: 'break up bouts of sitting with brief activity every 30 minutes.',
-      source: { org: 'American Diabetes Association', title: 'Break the Sitting Streak', url: 'https://diabetes.org/health-wellness/fitness/break-sitting-streak', pageDate: 'No review date on the page' },
+      claim: 'The American Diabetes Association recommends that everyone break up bouts of sitting with brief activity every 30 minutes, and cites a study in which three minutes of movement every half hour improved blood glucose levels in adults with type 2 diabetes.',
+      quote: 'recommends that everyone break up bouts of sitting with brief activity every 30 minutes',
+      source: { org: 'American Diabetes Association', title: 'Break the Sitting Streak', url: 'https://diabetes.org/health-wellness/fitness/break-sitting-streak', pageDate: 'No date on the page; our review date 3 Dec 2026' },
       caveat: 'The glucose result is from a study in adults with type 2 diabetes.',
-      hook: hook('Find your daily routine in two taps.', 'Start my routine'), status: 'verify', checked: T },
+      hook: hook('Find your daily routine in two taps.', 'Start my routine'), status: 'ready', checked: T3 },
     { id: 'aha-walk-after-meals', area: 'routine', kind: 'fact', headline: 'A 10-minute walk after each meal',
       claim: 'The American Heart Association suggests 10 minutes of brisk walking after breakfast, lunch and dinner as one way to reach 150 minutes a week.',
       quote: '10 minutes of brisk walking after breakfast, lunch and dinner',

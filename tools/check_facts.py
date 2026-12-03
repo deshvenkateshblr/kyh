@@ -64,5 +64,7 @@ def main():
         for i in bad:
             s = re.sub(r"(id: '%s'[\s\S]*?status: )'ready'" % re.escape(i), r"\1'verify'", s, count=1)
         open(SRC, 'w').write(s); print('demoted to verify:', ', '.join(bad))
-    sys.exit(1 if (bad or unreachable) else 0)
+    if unreachable:
+        print('NOTE  %d item(s) could not be checked automatically (the site blocks the checker, e.g. heart.org). They are NOT verified by this run; review them by hand now and then: %s' % (len(unreachable), ', '.join(unreachable)))
+    sys.exit(1 if bad else 0)   # only a confirmed missing quote fails the run (and sends the email)
 main()
