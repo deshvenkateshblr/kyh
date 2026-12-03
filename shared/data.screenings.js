@@ -12,7 +12,7 @@ window.SCREENINGS = (function () {
   var bp = i('Blood pressure', 'At every regular visit, and once a year when it is normal', 'all', 'aha', 'be sure to get it checked once a year');
   var sugar = i('Blood sugar', 'At least every 3 years', 'all', 'aha', 'At least every 3 years');
   var cerv = i('Cervical screening', 'Regularly, from age 25', 'women', 'acs', 'should be screened regularly starting at age 25');
-  var aware = i('Breast awareness', 'Know how your breasts normally look and feel', 'women', 'acs', 'All women should know how their breasts normally look and feel.');
+  var aware = i('Breast awareness', 'Know how your breasts normally look and feel', 'women', 'acs', 'All women should know how their breasts normally look and feel');
   var lung = i('Lung scan (low-dose CT)', 'Yearly, ages 50 to 80, if you smoke or used to', 'smokers', 'acs', 'People ages 50 to 80 should get yearly lung cancer screening');
   return {
     lead: 'The right check at the right age is one of the kindest things you can do for your future self.',
