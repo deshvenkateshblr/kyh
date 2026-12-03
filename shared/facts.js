@@ -30,9 +30,10 @@
     return f;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function factLink(f) { return (window.FACTS_SHARE_BASE || '') + 'f/' + f.id + '.html'; }
   function shareText(f) {
-    var base = (window.FACTS_SHARE_BASE || '') + '?ref=fact-' + f.id;
-    return f.headline + '\n' + f.claim + '\n\n' + f.hook.text + ' ' + base;
+    /* The headline and claim are in the picture on the fact's own link, so the post says it once and asks the reader to act. */
+    return f.headline + '\n\n' + f.hook.text + ' ' + factLink(f);
   }
 
   /* One share routine for every Share button: system share sheet when the browser has one, otherwise a small
@@ -92,7 +93,7 @@
       '<div class="fact-actions" id="fact-actions"></div>';
     wrap.appendChild(card);
     main.insertAdjacentElement('afterend', wrap);
-    var text = shareText(f), link = (window.FACTS_SHARE_BASE || '') + '?ref=fact-' + f.id;
+    var text = shareText(f), link = factLink(f);
     var box = document.getElementById('fact-actions');
     function btn(label, id, secondary) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn' + (secondary ? ' secondary' : ''); b.textContent = label; box.appendChild(b); return b; }
     var sb = btn('Share', 'fact-share');

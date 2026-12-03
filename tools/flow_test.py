@@ -445,7 +445,7 @@ def fact_cards(browser, base):
             check(ok, f'fact card on {pg} comes from the {area} facts')
     page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
     page.click('#fact-share'); page.wait_for_timeout(300)
-    check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\\?ref=fact-/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
+    check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\/f\/[a-z0-9-]+\.html/.test(window.__fs.text) && window.__fs.text.includes(document.querySelector('#fact-card .fact-head').innerText.trim())"), 'fact Share sends the fact and the link together in the text, never a bare link')
     seen = []
     for _ in range(8):
         page.goto(base + '/diagnostics.html'); page.wait_for_selector('#fact-card', state='attached', timeout=15000)
@@ -456,7 +456,16 @@ def fact_cards(browser, base):
     check(page.locator('#fact-copy').count() == 0, 'fact card has no Copy button')
     check('reviewed' not in page.locator('.fact-src').inner_text().lower(), 'fact card shows no review date')
     txt = page.evaluate("() => { const f = FACTS.find(x => x.status === 'ready'); return KYH_FACT_SHARE_TEXT(f); }")
-    check('vividnova.com/kyh/?ref=fact-' in txt and 'Source' not in txt and 'caveat' not in txt.lower(), 'share text is short: the fact and a link back, no source or disclaimer clutter', txt[-120:])
+    check('vividnova.com/kyh/f/' in txt and txt.count('\n') <= 2 and 'Source' not in txt and 'caveat' not in txt.lower(), 'share text is short: headline, one line asking the reader to act, and the fact\'s own link', txt[-120:])
+    import os, re as _re
+    facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').map(f => ({id: f.id, h: f.headline}))")
+    bad = []
+    for f in facts_ready:
+        hp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'f', f['id'] + '.html')
+        if not (os.path.exists(hp) and os.path.exists(hp[:-5] + '.png')): bad.append(f['id'] + ' (missing)'); continue
+        h = open(hp, encoding='utf-8').read()
+        if ('og:image" content="https://vividnova.com/kyh/f/' + f['id'] + '.png"') not in h or 'summary_large_image' not in h or 'f/' + f['id'] + '.html' not in h: bad.append(f['id'] + ' (tags)')
+    check(not bad, 'every ready fact has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
     check('52' not in txt and 'Vegetarian' not in txt and 'Female' not in txt, 'share text carries no personal answers')
     check('Source:' in page.locator('.fact-src').inner_text() and 'average risk' not in page.locator('#fact-card').inner_text().lower().split('source:')[1], 'fact card shows only a small source link, no caveat text')
     page.goto(base + '/diagnostics.html'); page.wait_for_selector('#age-screenings', state='attached', timeout=15000)
