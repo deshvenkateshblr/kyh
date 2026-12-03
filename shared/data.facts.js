@@ -229,11 +229,12 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
 
     /* ---- diet: everyday nourishment & micronutrients ---- */
     { id: 'aha-added-sugar', area: 'diet', kind: 'fact', headline: 'Added sugar: a simple daily benchmark',
-      claim: 'The American Heart Association suggests keeping added sugar to no more than about 6 teaspoons (100 calories) a day for most women, and about 9 for men.',
+      claim: 'The American Heart Association suggests keeping added sugar to no more than about 6 teaspoons (100 calories) a day for most women, and about 9 teaspoons (150 calories) for men.',
       quote: 'For most American women, that\u2019s no more than 100 calories per day, or about 6 teaspoons of sugar.',
+      quote2: 'For men, it\u2019s no more than 150 calories per day, or about 9 teaspoons.',
       source: { org: 'American Heart Association', title: 'Added Sugars', url: 'https://www.heart.org/en/healthy-living/healthy-eating/eat-smart/sugar/added-sugars', pageDate: 'Last reviewed Aug 2, 2024' },
       caveat: 'Stated for American adults.',
-      hook: hook('Check your own food pattern in two taps.', 'Start my check'), status: 'ready', checked: T },
+      hook: hook('Check your own food pattern in two taps.', 'Start my check'), status: 'ready', checked: T3 },
     { id: 'acs-plate', area: 'diet', kind: 'fact', headline: 'What a vibrant, health-smart plate looks like',
       claim: 'The American Cancer Society highlights an eating pattern rich in colorful whole fruits, varied vegetables and whole grains, while going easy on red and processed meats and sugary drinks.',
       quote: 'Fruits, especially whole fruits in a variety of colors', source: ACS_DIET,
