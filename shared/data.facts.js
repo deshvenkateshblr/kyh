@@ -19,7 +19,10 @@ window.FACT_APPROVED_SOURCES = [
   'Arthritis Foundation',
   'ICMR-NIN',
   'Cleveland Clinic',
-  'Mayo Clinic'
+  'Mayo Clinic',
+  'MedlinePlus',
+  'Harvard Health',
+  'NHS'
 ];
 window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
 

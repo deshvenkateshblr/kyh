@@ -4,7 +4,7 @@
    A share carries only the generic explainer and a link back to KYH (?ref=explain-<id>) — never the user's answers.
    `area`: tests | routine | diet.  `when`: optional audience filter (sex, minAge, smoker, diet). */
 /* Sources allowed for explainers; tools/flow_test.py fails any explainer whose source org is not listed here. */
-window.EXPLAINER_APPROVED_SOURCES = ['NIH NIDDK', 'MedlinePlus', 'NIH Office of Dietary Supplements', 'Cleveland Clinic', 'American Heart Association', 'NIH NHLBI', 'NIH NIAMS', 'NHS', 'CDC', 'Mayo Clinic'];
+window.EXPLAINER_APPROVED_SOURCES = ['NIH NIDDK', 'MedlinePlus', 'NIH Office of Dietary Supplements', 'Cleveland Clinic', 'American Heart Association', 'NIH NHLBI', 'NIH NIAMS', 'NHS', 'CDC', 'Mayo Clinic', 'Harvard Health'];
 window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com/kyh/';
 
 (function () {
