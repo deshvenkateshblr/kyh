@@ -35,7 +35,7 @@ def check_screenings(pages_cache):
             try: pages_cache[url] = norm(fetch(url))
             except Exception as e: pages_cache[url] = None; print('WARN ', 'table', url, 'cannot fetch', str(e)[:60])
         if pages_cache[url] is None: unreachable.append(label); continue
-        if norm(q) not in pages_cache[url]: print('FAIL ', 'table row', label, 'quote not found:', q[:70]); bad.append(label)
+        if norm(q) not in pages_cache[url]: print('FAIL ', 'table row', label, 'quote not found:', q[:70], '|', why(pages_cache[url], q)); bad.append(label)
     if not bad and not unreachable: print('ok   ', 'age table:', len(items), 'rows')
     return bad, unreachable
 def main():
@@ -55,7 +55,7 @@ def main():
         except Exception as e:
             print('WARN ', f['id'], 'cannot fetch (not demoted)', url, str(e)[:60]); unreachable.append(f['id']); continue
         missing = [q for q in quotes if norm(q) not in page]
-        if missing: print('FAIL ', f['id'], 'quote not found:', missing[0][:70]); bad.append(f['id'])
+        if missing: print('FAIL ', f['id'], 'quote not found:', missing[0][:70], '|', why(page, missing[0])); bad.append(f['id'])
         else: print('ok   ', f['id'])
     sb, su = check_screenings({})
     bad += sb; unreachable += su
