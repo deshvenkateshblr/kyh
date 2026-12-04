@@ -30,6 +30,12 @@
     return pool;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function isMobileDevice() {
+    var n = navigator, ua = n.userAgent || '';
+    if (n.userAgentData && typeof n.userAgentData.mobile === 'boolean' && n.userAgentData.mobile) return true;
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    return n.platform === 'MacIntel' && n.maxTouchPoints > 1;   /* iPad that asks for the desktop site */
+  }
   function factLink(f) { return (window.FACTS_SHARE_BASE || '') + 'f/' + f.id + '.html'; }
   function shareText(f) {
     /* The headline and claim are in the picture on the fact's own link, so the post says it once and asks the reader to act. */
@@ -73,8 +79,8 @@
      Computers: our own menu, because the Windows and Mac sheets only list installed apps and leave out X;
      "More options" still opens the system sheet from there. */
   window.KYH_SHARE = function (o, anchor) {
-    /* A real phone or tablet has touch and no hover. Touch-screen laptops still have a mouse (hover), so they get our own menu with X. */
-    var phone = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+    /* Only real phones and tablets get the system share sheet. A Windows or Mac computer, even with a touch screen, gets our own menu, because the system sheet there lists only installed apps and has no X. */
+    var phone = isMobileDevice();
     if (navigator.share && phone) {
       return sheet(o).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
     }
