@@ -21,7 +21,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Blood sugar: HbA1c',
       body: 'A standard blood sugar test only shows your level on that one morning. HbA1c looks at glucose attached to your red blood cells to show your average blood sugar over the past 3 months—helping your doctor spot trends, and you do not have to fast for it.',
       source: { org: 'NIH NIDDK', title: 'The A1C Test & Diabetes', url: 'https://www.niddk.nih.gov/health-information/diagnostic-tests/a1c-test' },
-      hook: hook('See whether a blood sugar check (HbA1c) belongs on your list.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -32,7 +32,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Thyroid: TSH',
       body: 'If you have been feeling unusually tired or noticing shifts in your energy, TSH is usually the first thyroid test a doctor checks. It measures the signal your pituitary gland sends to your thyroid, showing whether your body\u2019s energy control is running too slow or too fast.',
       source: { org: 'MedlinePlus', title: 'TSH (Thyroid-Stimulating Hormone) Test', url: 'https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/' },
-      hook: hook('See which baseline checks fit your age, sex and symptoms.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -43,7 +43,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Iron stores: Ferritin',
       body: 'You can run low on iron and feel drained even before a standard blood count flags anaemia. Ferritin measures the protein that stores your iron reserves, giving your doctor a clearer picture of what you have in reserve.',
       source: { org: 'MedlinePlus', title: 'Ferritin Blood Test', url: 'https://medlineplus.gov/lab-tests/ferritin-blood-test/' },
-      hook: hook('See whether an iron check belongs on your starter list.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -54,7 +54,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Blood count: CBC',
       body: 'A Complete Blood Count is one of the most common check-up tests because a single blood draw counts your red blood cells (oxygen carriers), white blood cells (infection fighters), and platelets (clotting helpers)—giving your doctor a broad snapshot of your blood health.',
       source: { org: 'MedlinePlus', title: 'Complete Blood Count (CBC)', url: 'https://medlineplus.gov/lab-tests/complete-blood-count-cbc/' },
-      hook: hook('Build a starter list of checks for your next doctor visit.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -65,7 +65,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Kidney filter: eGFR',
       body: 'Seeing eGFR on a lab report? It stands for estimated glomerular filtration rate—a calculation using your blood creatinine level and age to estimate how well your kidneys are filtering waste from your blood each minute.',
       source: { org: 'MedlinePlus', title: 'Estimated Glomerular Filtration Rate (eGFR) and GFR Tests', url: 'https://medlineplus.gov/lab-tests/estimated-glomerular-filtration-rate-egfr-and-gfr-tests/' },
-      hook: hook('See whether a kidney check belongs on your starter list.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -76,7 +76,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Inflammation: CRP',
       body: 'Your liver releases C-reactive protein (CRP) into your blood when there is inflammation somewhere in your body. A CRP test does not pinpoint the exact cause on its own, but it helps your doctor detect active inflammation and see whether it is settling down.',
       source: { org: 'MedlinePlus', title: 'C-Reactive Protein (CRP) Test', url: 'https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/' },
-      hook: hook('See which checks fit your age, sex and symptoms.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
     {
@@ -87,7 +87,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       headline: 'Nerves & blood cells: Vitamin B12',
       body: 'Vitamin B12 helps keep your body\u2019s blood and nerve cells healthy and helps make DNA. Because natural food sources are limited to animal foods, checking B12 is especially worth discussing if you follow a vegetarian or vegan diet or feel unexplained fatigue.',
       source: { org: 'NIH Office of Dietary Supplements', title: 'Vitamin B12: Consumer Fact Sheet', url: 'https://ods.od.nih.gov/factsheets/vitaminB12-Consumer/' },
-      hook: hook('Tell us how you eat and we add the right checks.', 'Get my starter list'),
+      hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
     },
 
