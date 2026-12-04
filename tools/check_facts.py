@@ -6,7 +6,7 @@ Exit code 1 if any fact fails. PDFs are skipped (marked 'skip')."""
 import json, re, subprocess, sys, urllib.request, html
 
 SRC = 'shared/data.facts.js'
-SCR = 'shared/data.screenings.js'
+SCR = 'shared/data.testguide.js'
 def load():
     js = "global.window=global;require('./%s');console.log(JSON.stringify(FACTS))" % SRC
     return json.loads(subprocess.check_output(['node', '-e', js]))
@@ -37,21 +37,22 @@ def approved():
     js = "global.window=global;require('./%s');console.log(JSON.stringify(FACT_APPROVED_SOURCES))" % SRC
     return set(json.loads(subprocess.check_output(['node', '-e', js])))
 def check_screenings(pages_cache):
-    """Every row of the age table carries a verbatim quote from its source page. Returns (bad, unreachable)."""
-    js = "global.window=global;require('./%s');console.log(JSON.stringify(SCREENINGS))" % SCR
+    """Every class in the test guide carries verbatim quote(s) from its source page. Returns (bad, unreachable)."""
+    js = "global.window=global;require('./%s');console.log(JSON.stringify(TESTGUIDE))" % SCR
     d = json.loads(subprocess.check_output(['node', '-e', js]))
-    items = [(g['label'] + ': ' + it['name'], it['src'], it['q']) for g in d['groups'] for it in g['items']]
-    items.append(('lead', d['leadFact']['src'], d['leadFact']['q']))
+    items = []
+    for c in d['classes']:
+        for q in (c['q'] if isinstance(c['q'], list) else [c['q']]): items.append((c['label'], c['src'], q))
     bad, unreachable = [], []
     for label, key, q in items:
         url = d['sources'][key]['url']
         if url not in pages_cache:
             try: pages_cache[url] = norm(fetch(url))
-            except Exception as e: pages_cache[url] = None; print('WARN ', 'table', url, 'cannot fetch', str(e)[:60])
+            except Exception as e: pages_cache[url] = None; print('WARN ', 'guide', url, 'cannot fetch', str(e)[:60])
         if pages_cache[url] is None: unreachable.append(label); continue
         if norm(q) not in pages_cache[url] and not readable(pages_cache[url], q): unreachable.append(label); continue
-        if norm(q) not in pages_cache[url]: print('FAIL ', 'table row', label, 'quote not found:', q[:70], '|', why(pages_cache[url], q)); bad.append(label)
-    if not bad and not unreachable: print('ok   ', 'age table:', len(items), 'rows')
+        if norm(q) not in pages_cache[url]: print('FAIL ', 'test guide', label, 'quote not found:', q[:70], '|', why(pages_cache[url], q)); bad.append(label)
+    if not bad and not unreachable: print('ok   ', 'test guide:', len(items), 'quotes')
     return bad, unreachable
 def main():
     fix = '--fix' in sys.argv
