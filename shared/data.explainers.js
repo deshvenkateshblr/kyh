@@ -52,7 +52,7 @@ window.EXPLAINERS_SHARE_BASE = window.FACTS_SHARE_BASE || 'https://vividnova.com
       kind: 'explainer',
       term: 'CBC',
       headline: 'Blood count: CBC',
-      body: 'A Complete Blood Count is one of the most common check-up tests because a single blood draw counts your red blood cells (oxygen carriers), white blood cells (infection fighters), and platelets (clotting helpers)—giving your doctor a broad snapshot of your blood health.',
+      body: 'A Complete Blood Count is one of the most common check-up tests. A single blood draw counts your red blood cells (oxygen carriers), white blood cells (infection fighters), and platelets (clotting helpers), giving your doctor a broad snapshot of your blood health.',
       source: { org: 'MedlinePlus', title: 'Complete Blood Count (CBC)', url: 'https://medlineplus.gov/lab-tests/complete-blood-count-cbc/' },
       hook: hook('See which tests help you for your profile', 'Get my starter list'),
       reviewed: R
