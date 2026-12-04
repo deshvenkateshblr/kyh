@@ -38,11 +38,10 @@
   }
   function factLink(f) { return (window.FACTS_SHARE_BASE || '') + 'f/' + f.id + '.html'; }
   function shareText(f) {
-    /* A fact's headline is a full statement; an explainer's headline is only a label ("Iron stores: Ferritin"), so it also carries
-       its `share` sentences. The rest is in the picture on the item's own link. Kept well under X's 280 characters. */
-    var lead = f.headline;
-    if (f.kind === 'explainer' && (f.share || f.body)) lead += '\n' + (f.share || f.body.slice(0, 160));
-    return lead + '\n\n' + f.hook.text + ' ' + factLink(f);
+    /* Each item carries its own post (`post` for facts, `share` for explainers): written for a feed, it says something useful on its own,
+       names the source, and does not repeat the headline. The headline and full text are on the item's own link and picture.
+       Falls back to the headline if an item has no post. Kept well under X's 280 characters. */
+    return (f.post || f.share || f.headline) + '\n\n' + f.hook.text + ' ' + factLink(f);
   }
 
   /* One share routine for every Share button: system share sheet when the browser has one, otherwise a small
