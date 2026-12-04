@@ -469,9 +469,9 @@ def fact_cards(browser, base):
     check('reviewed' not in page.locator('.fact-src').inner_text().lower(), 'fact card shows no review date')
     txt = page.evaluate("() => { const f = FACTS.find(x => x.status === 'ready'); return KYH_FACT_SHARE_TEXT(f); }")
     check('vividnova.com/kyh/f/' in txt and txt.count('\n') <= 2 and 'Source' not in txt and 'caveat' not in txt.lower(), 'share text is short: headline, one line asking the reader to act, and the fact\'s own link', txt[-120:])
-    lens = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => [f.id, KYH_FACT_SHARE_TEXT(f).replace(/https:\\/\\/\\S+/, 'x'.repeat(23)).length, f.kind === 'explainer' ? KYH_FACT_SHARE_TEXT(f).includes(f.body.slice(0, 25)) : true])")
+    lens = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => [f.id, KYH_FACT_SHARE_TEXT(f).replace(/https:\\/\\/\\S+/, 'x'.repeat(23)).length, f.kind === 'explainer' ? (!!f.share && f.share.length <= 180 && KYH_FACT_SHARE_TEXT(f).includes(f.share)) : true])")
     over = [x[0] for x in lens if x[1] > 280]; nobody = [x[0] for x in lens if not x[2]]
-    check(not over and not nobody, 'every post fits X (280 characters with the link) and an explainer post carries its first sentence', str((over + nobody)[:5]))
+    check(not over and not nobody, 'every post fits X (280 characters with the link) and every explainer has a share line (up to 180 characters) that its post carries', str((over + nobody)[:5]))
     import os, re as _re
     facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => ({id: f.id, h: f.headline}))")
     ex = page.evaluate("() => ({list: EXPLAINERS, ok: EXPLAINER_APPROVED_SOURCES, ids: FACTS.map(f => f.id)})")

@@ -39,12 +39,9 @@
   function factLink(f) { return (window.FACTS_SHARE_BASE || '') + 'f/' + f.id + '.html'; }
   function shareText(f) {
     /* A fact's headline is a full statement; an explainer's headline is only a label ("Iron stores: Ferritin"), so it also carries
-       the first sentence of its text. The rest is in the picture on the item's own link. Kept well under X's 280 characters. */
+       its `share` sentences. The rest is in the picture on the item's own link. Kept well under X's 280 characters. */
     var lead = f.headline;
-    if (f.kind === 'explainer' && f.body) { var m = f.body.match(/^.*?[.?!](\s|$)/); var one = (m ? m[0] : f.body).trim();
-      if (one.length > 140 && one.indexOf('\u2014') > 20) one = one.split('\u2014')[0].trim() + '.';
-      if (one.length > 160) one = one.slice(0, 157).replace(/\s+\S*$/, '') + '\u2026';
-      lead += '\n' + one; }
+    if (f.kind === 'explainer' && (f.share || f.body)) lead += '\n' + (f.share || f.body.slice(0, 160));
     return lead + '\n\n' + f.hook.text + ' ' + factLink(f);
   }
 
