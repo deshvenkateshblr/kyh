@@ -73,7 +73,8 @@
      Computers: our own menu, because the Windows and Mac sheets only list installed apps and leave out X;
      "More options" still opens the system sheet from there. */
   window.KYH_SHARE = function (o, anchor) {
-    var phone = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    /* A real phone or tablet has touch and no hover. Touch-screen laptops still have a mouse (hover), so they get our own menu with X. */
+    var phone = window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
     if (navigator.share && phone) {
       return sheet(o).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
     }

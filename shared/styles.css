@@ -1660,3 +1660,8 @@ details.more-detail[open] > summary::before, details.rt-fine[open] > summary::be
 .scr-foot a { color: var(--teal); }
 @media (max-width: 640px) { .scr-row { grid-template-columns: 1fr; gap: 10px; } }
 @media print { .scr-wrap { display: none; } }
+
+/* The age chart belongs to the first screen of tests only */
+html[data-test-page]:not([data-test-page="0"]) .scr-wrap { display: none; }
+.scr-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 4px; }
+.scr-msg { font: 12px var(--mono); color: var(--muted); }

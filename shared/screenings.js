@@ -1,4 +1,4 @@
-/* "Checks worth booking, by age": one friendly table with an image per age group.
+/* "Health checks worth getting done, by age": one friendly table with an image per age group.
    Needs shared/data.screenings.js. Mounts itself after <main> on the Tests page. Reads only the age from the saved answers, to mark "You".
    Nothing here is sent anywhere. */
 (function () {
@@ -27,11 +27,92 @@
         }).join('') + '</ul></li>';
     }).join('');
     var sec = document.createElement('section'); sec.id = 'age-screenings'; sec.className = 'scr-wrap'; sec.setAttribute('aria-labelledby', 'scr-title');
-    sec.innerHTML = '<div class="scr-card"><div class="fact-kicker">Looking after future you</div><h2 id="scr-title" class="scr-title">Checks worth booking, by age</h2>' +
+    sec.innerHTML = '<div class="scr-card"><div class="fact-kicker">Looking after future you</div><h2 id="scr-title" class="scr-title">Health checks worth getting done, by age</h2>' +
       '<p class="scr-lead">' + esc(D.lead) + ' ' + esc(D.leadFact.text) + '</p>' +
       '<ul class="scr-table" role="list">' + rows + '</ul>' +
+      '<div class="scr-actions"><button type="button" id="scr-share" class="btn secondary">Share this chart as an image</button><span id="scr-msg" class="scr-msg" role="status"></span></div>' +
       '<p class="scr-foot">Guidance for people at average risk, from the ' + link('acs') + ' and the ' + link('aha') + '. Your doctor may suggest a different plan for you.</p></div>';
     main.insertAdjacentElement('afterend', sec);
+    document.getElementById('scr-share').addEventListener('click', shareImage);
+  }
+
+  /* ---- the chart as a picture: drawn on a canvas in the browser, nothing is uploaded; the "You" marker is left out ---- */
+  function wrap(ctx, text, maxW) {
+    var words = String(text).split(' '), lines = [], cur = '';
+    words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+    if (cur) lines.push(cur); return lines;
+  }
+  function artImg(key) {
+    return new Promise(function (res) {
+      var img = new Image(), svg = ART[key].replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      img.onload = function () { res(img); }; img.onerror = function () { res(null); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+  function drawChart() {
+    return Promise.all(D.groups.map(function (g) { return artImg(g.art); })).then(function (arts) {
+      var W = 1080, P = 56, SANS = 'Arial, Helvetica, sans-serif', SERIF = 'Georgia, "Times New Roman", serif';
+      var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+      cv.width = W; cv.height = 4000; /* measured first, then cropped to the real height */
+      var y = P + 8;
+      function paint(draw) {
+        ctx.fillStyle = '#eef0ea'; ctx.fillRect(0, 0, W, cv.height);
+        y = P + 8; draw();
+      }
+      function body(draw) {
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#1b7164'; ctx.font = '700 22px ' + SANS; ctx.fillText('LOOKING AFTER FUTURE YOU', P, y + 18); y += 52;
+        ctx.fillStyle = '#182620'; ctx.font = '700 46px ' + SERIF;
+        wrap(ctx, 'Health checks worth getting done, by age', W - 2 * P).forEach(function (l) { ctx.fillText(l, P, y + 40); y += 56; });
+        y += 8; ctx.fillStyle = '#3d4a44'; ctx.font = '26px ' + SANS;
+        wrap(ctx, D.lead, W - 2 * P).forEach(function (l) { ctx.fillText(l, P, y + 28); y += 38; });
+        y += 22;
+        D.groups.forEach(function (g, gi) {
+          var x0 = P + 120, maxW = W - P - x0, rows = [];
+          ctx.font = '600 25px ' + SANS;
+          g.items.forEach(function (it) {
+            ctx.font = '700 25px ' + SANS; var nameW = ctx.measureText(it.name).width;
+            ctx.font = '24px ' + SANS;
+            rows.push({ name: it.name, lines: wrap(ctx, it.when + (it.who !== 'all' ? ' (' + WHO[it.who] + ')' : ''), maxW) });
+          });
+          var h = 24 + 36 + 50; rows.forEach(function (r) { h += 34 + r.lines.length * 32; }); h = Math.max(h, 130);
+          ctx.fillStyle = '#fff'; ctx.fillRect(P, y, W - 2 * P, h);
+          ctx.fillStyle = '#1b7164'; ctx.fillRect(P, y, 6, h);
+          if (arts[gi]) ctx.drawImage(arts[gi], P + 24, y + 22, 76, 76);
+          var ty = y + 36; ctx.fillStyle = '#182620'; ctx.font = '700 30px ' + SANS; ctx.fillText(g.label, x0, ty + 4);
+          ty += 32; ctx.fillStyle = '#3d4a44'; ctx.font = '22px ' + SANS; ctx.fillText(g.sub, x0, ty); ty += 20;
+          rows.forEach(function (r) {
+            ty += 34; ctx.fillStyle = '#182620'; ctx.font = '700 25px ' + SANS; ctx.fillText(r.name, x0, ty);
+            ctx.fillStyle = '#3d4a44'; ctx.font = '24px ' + SANS;
+            r.lines.forEach(function (l) { ty += 32; ctx.fillText(l, x0, ty); });
+          });
+          y += h + 16;
+        });
+        y += 10; ctx.fillStyle = '#3d4a44'; ctx.font = '21px ' + SANS;
+        wrap(ctx, 'Guidance for people at average risk, from the American Cancer Society and the American Heart Association. Your doctor may suggest a different plan for you.', W - 2 * P).forEach(function (l) { ctx.fillText(l, P, y + 20); y += 30; });
+        y += 14; ctx.fillStyle = '#1b7164'; ctx.font = '700 26px ' + SANS; ctx.fillText('KYH \u00b7 Know Your Health  \u2022  vividnova.com/kyh', P, y + 26); y += 56;
+      }
+      paint(function () { body(); });
+      var H = y; cv.height = H; paint(function () { body(); });
+      return cv;
+    });
+  }
+  function note(t) { var m = document.getElementById('scr-msg'); if (m) m.textContent = t; }
+  function shareImage() {
+    var btn = document.getElementById('scr-share'); btn.disabled = true; note('Making your picture\u2026');
+    var link = (window.FACTS_SHARE_BASE || 'https://vividnova.com/kyh/');
+    drawChart().then(function (cv) {
+      return new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+    }).then(function (blob) {
+      var file = new File([blob], 'kyh-health-checks-by-age.png', { type: 'image/png' });
+      var data = { files: [file], title: 'Health checks by age', text: 'Health checks worth getting done at every age. ' + link };
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
+        return navigator.share(data).then(function () { note(''); }).catch(function (e) { note(e && e.name === 'AbortError' ? '' : 'Could not open the share sheet. Try again.'); });
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      note('Picture saved. Attach it to your post or message.');
+    }).catch(function () { note('Could not make the picture on this device.'); }).then(function () { btn.disabled = false; });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

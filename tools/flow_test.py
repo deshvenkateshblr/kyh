@@ -11,6 +11,7 @@ Add --headed to watch it. Every page is also checked for script errors and for l
 fail to load. Keep the expectations here in step with the app: when wording or a rule changes on
 purpose, change the matching check below.
 """
+import os
 import contextlib
 import functools
 import http.server
@@ -481,10 +482,25 @@ def fact_cards(browser, base):
         if ('og:image" content="https://vividnova.com/kyh/f/' + f['id'] + '.png"') not in h or 'summary_large_image' not in h or 'f/' + f['id'] + '.html' not in h: bad.append(f['id'] + ' (tags)')
     check(not bad, 'every ready fact and explainer has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
     check('52' not in txt and 'Vegetarian' not in txt and 'Female' not in txt, 'share text carries no personal answers')
+    # a touch-screen laptop (touch but also a mouse) must get our own menu with X, not the system sheet
+    page.evaluate("() => { window.matchMedia = q => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
+    page.click('#fact-share'); page.wait_for_timeout(300)
+    check(page.evaluate("() => window.__fs === null") and 'post on x' in page.inner_text('body').lower(), 'a laptop (even with a touch screen) gets the share menu with X, not the system sheet')
+    page.keyboard.press('Escape')
     check('Source:' in page.locator('.fact-src').inner_text() and 'average risk' not in page.locator('#fact-card').inner_text().lower().split('source:')[1], 'fact card shows only a small source link, no caveat text')
     page.goto(base + '/diagnostics.html'); page.wait_for_selector('#age-screenings', state='attached', timeout=15000)
     check(page.locator('#age-screenings .scr-row').count() == 5 and page.locator('#age-screenings .scr-art svg').count() == 5, 'age table: five age groups, each with an image')
     check('50 to 64' in page.locator('#age-screenings .scr-row.is-you .scr-age').inner_text(), 'age table marks the group the person is in')
+    check('worth getting done' in page.inner_text('#age-screenings').lower() and 'booking' not in page.inner_text('#age-screenings').lower(), 'age chart heading uses everyday Indian English, not "booking"')
+    if page.locator('#tp-next').is_visible():
+        page.click('#tp-next'); page.wait_for_timeout(200)
+        gone = not page.locator('#age-screenings').is_visible()
+        page.click('#tp-prev'); page.wait_for_timeout(200)
+        check(gone and page.locator('#age-screenings').is_visible(), 'age chart shows on the first screen of tests only')
+    with page.expect_download(timeout=15000) as dl:
+        page.click('#scr-share')
+    dpath = dl.value.path()
+    check(dl.value.suggested_filename.endswith('.png') and os.path.getsize(dpath) > 20000, 'age chart can be shared as a picture (saved as a PNG on a computer)', dl.value.suggested_filename)
     tbl = page.inner_text('#age-screenings').lower()
     check(all(w in tbl for w in ('cholesterol', 'mammogram', 'bowel', 'lung scan', 'psa', 'blood pressure', 'treat', 'early')), 'age table covers the main checks and talks about catching things early')
     check(page.evaluate("() => SCREENINGS.groups.every(g => g.items.length >= 4 && g.items.every(i => i.q && i.src && SCREENINGS.sources[i.src]))"), 'every age-table row has a source quote for the weekly check')
