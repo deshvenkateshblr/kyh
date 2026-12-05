@@ -122,6 +122,8 @@
     }
     .hero .lede { font-family: var(--serif); font-style: italic; font-size: clamp(18px, 2.2vw, 23px); color: var(--ink-soft); max-width: 560px; margin: 24px 0 0; line-height: 1.45; }
     .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; }
+    .hero-action { margin: 22px 0 0; max-width: 560px; font-size: 17px; line-height: 1.5; color: var(--ink-soft); }
+    .hero-action strong { color: var(--ink); }
     .micro { font-family: var(--mono); font-size: 12px; color: var(--muted); margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
     .micro span::before { content: "✓ "; color: var(--teal); }
 
@@ -257,7 +259,8 @@
     @media (max-width: 960px) {
       .hero-grid { grid-template-columns: 1fr; }
       .hero-art { order: -1; width: min(88%, 400px); }
-      .dims, .outputs, .trust { grid-template-columns: 1fr; }
+      .dims, .outputs, .trust { grid-template-columns: minmax(0, 1fr); }
+      .trust .panel { min-width: 0; overflow-wrap: anywhere; }
       .out.feature { grid-column: auto; grid-template-columns: 1fr; }
       .journey { grid-template-columns: 1fr; gap: 28px; max-width: 420px; margin-inline: auto; }
       .journey::before { left: 27px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: repeating-linear-gradient(180deg, var(--ink) 0 8px, transparent 8px 16px); }
@@ -268,6 +271,7 @@
     }
     @media (max-width: 520px) {
       .cta-row .btn { width: 100%; }
+      .hero h1 em { white-space: normal; }
       .chip { display: none; }
       .sheet { transform: none; }
     }
@@ -275,7 +279,7 @@
 <!-- share:start -->
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vividnova.com/kyh/">
-<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261205-7017c68">
+<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261205-53083fe">
 <meta name="theme-color" content="#1f7a6d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
@@ -283,7 +287,7 @@
 <meta property="og:title" content="KYH — Know Your Health: prepare for your doctor&#x27;s visit">
 <meta property="og:description" content="KYH (Know Your Health) turns your symptoms, daily routine and diet into ranked tests, exercises and questions for your doctor. Private and free.">
 <meta property="og:url" content="https://vividnova.com/kyh/">
-<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261205-7017c68">
+<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261205-53083fe">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="KYH — Know Your Health">
@@ -295,7 +299,7 @@
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a href="index.html" aria-label="KYH home"><img src="shared/assets/kyh_logo_final.png?v=20261205-7017c68" alt="KYH — Know Your Health"></a>
+      <a href="index.html" aria-label="KYH home"><img src="shared/assets/kyh_logo_final.png?v=20261205-53083fe" alt="KYH — Know Your Health"></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#dimensions">3 Dimensions</a>
         <a href="#journey">How it works</a>
@@ -312,8 +316,9 @@
       <div class="wrap hero-grid">
         <div>
           <div class="badge"><span class="dot" aria-hidden="true"></span><span><strong>Privacy first:</strong> runs in your browser. Nothing stored on a server.</span></div>
-          <h1>Walk into your doctor's visit <em>prepared.</em></h1>
-          <p class="lede">Answer two quick questions for a starter list of tests in about a minute. Add your routine and diet for a fuller picture in around ten, then leave with a one-page brief of questions for your doctor.</p>
+          <h1>Health comes first. <em>Understand yours.</em></h1>
+          <p class="lede">Your health is what everything else depends on. Answer two quick questions for a starter list of tests in about a minute, then add your routine and diet for a fuller picture in around ten.</p>
+          <p class="hero-action"><strong>Walk into your doctor's visit prepared.</strong> If it is time to see one, you leave with a one-page brief of questions.</p>
           <div class="cta-row">
             <a class="btn" href="profile.html" aria-label="Start health assessment">Start assessment &rarr;</a>
             <a class="btn secondary" href="#trust">How your data stays private</a>
@@ -449,7 +454,7 @@
         <p class="eyebrow">Quick walkthrough</p>
         <h2 style="margin-bottom:32px;">See KYH in action</h2>
         <div class="video-poster" id="videoPoster">
-          <img class="logo" src="shared/assets/kyh_logo_final.png?v=20261205-7017c68" alt="">
+          <img class="logo" src="shared/assets/kyh_logo_final.png?v=20261205-53083fe" alt="">
           <button type="button" class="play" id="playBtn" aria-label="Play the walkthrough video"><span aria-hidden="true">&#9654;</span> Watch walkthrough</button>
         </div>
       </div>
@@ -468,7 +473,7 @@
             <ul>
               <li>A preparation tool to help you ask better questions.</li>
               <li>Fully in-browser. Your answers never leave your device and nothing is stored on a server. Only the learning videos come from YouTube.</li>
-              <li>Optional session memory that you can clear anytime.</li>
+              <li><b>Save</b> your answers as a small .kyh file and <b>Open</b> it on any device to carry on. Nothing is kept once you close the tab unless you save. Keep the file somewhere safe: nobody else has a copy, so we cannot recover it for you.</li>
               <li>Built to work alongside a qualified healthcare professional.</li>
             </ul>
           </div>
@@ -532,7 +537,7 @@
       els.forEach(function (e, i) { e.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(e); });
     })();
   </script>
-<script src="shared/vault.js?v=20261205-7017c68"></script>
-<script src="shared/statusbar.js?v=20261205-7017c68"></script>
+<script src="shared/vault.js?v=20261205-53083fe"></script>
+<script src="shared/statusbar.js?v=20261205-53083fe"></script>
 </body>
 </html>
