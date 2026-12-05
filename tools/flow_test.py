@@ -91,6 +91,12 @@ def full_flow(page, base, problems):
     page.goto(base + 'index.html')
     logo = page.evaluate("[...document.images].filter(i => /kyh_logo/.test(i.src)).map(i => [i.naturalWidth, i.complete])")
     check(logo and all(w > 0 and c for w, c in logo), 'home: logo loads', logo)
+    page.set_viewport_size({'width': 1100, 'height': 800})
+    pb = page.locator('.hero .cta-row a.btn.secondary')
+    check(pb.count() == 1 and 'how your data stays private' in pb.inner_text().lower() and pb.get_attribute('href') == '#trust' and page.locator('#trust').count() == 1, 'home: hero has a "How your data stays private" button that goes to the privacy section')
+    pb.click(); page.wait_for_timeout(900)
+    check(page.evaluate("() => { const r = document.querySelector('#trust').getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }"), 'home: the privacy button brings the privacy section into view')
+    page.goto(base + 'index.html')
     page.locator('a[href="profile.html"], a[href^="profile.html#"]').first.click()
     page.wait_for_url(re.compile(r'profile\.html'))
 
