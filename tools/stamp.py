@@ -23,11 +23,11 @@ DEFAULT_DESC = ("KYH (Know Your Health) helps you understand your health across 
 # Title up to 60 characters, description 70 to 160 (longer text is cut off in search results).
 PAGES = {
     'index.html': dict(indexable=True,
-        title="KYH \u2014 Know Your Health: prepare for your doctor's visit",
-        desc="KYH (Know Your Health) turns your symptoms, daily routine and diet into ranked tests, exercises and questions for your doctor. Private and free."),
-    'about.html': dict(indexable=True,
-        title="About KYH \u2014 what it is and what it is not",
-        desc="What KYH is and is not: a private self-check that helps you prepare for a doctor's visit. It gives no diagnosis and is not for special-care situations."),
+        title="KYH \u2014 Know Your Health: understand your health first",
+        desc="Understand your health: KYH turns your symptoms, routine and diet into tests, exercises and questions to take to your doctor. Private and free."),
+    'about.html': dict(indexable=False,
+        title="About KYH \u2014 moved",
+        desc="This page has moved: what KYH does, what it does not, your data and where the medical logic comes from are now on the KYH home page."),
     'profile.html': dict(indexable=True,
         title="Start your KYH health self-check \u2014 About you",
         desc="Start your KYH self-check: enter your age, sex, height, weight and lifestyle to get tests, exercises and diet priorities matched to you. Stays in your browser."),

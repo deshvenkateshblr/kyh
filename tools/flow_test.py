@@ -65,7 +65,7 @@ def state_of(page):
 
 
 def inject(page, base, state, then):
-    page.goto(base + 'about.html')
+    page.goto(base + 'index.html')
     page.evaluate("([k, s]) => sessionStorage.setItem(k, JSON.stringify(s))", [STATE_KEY, state])
     page.goto(base + then)
     page.wait_for_timeout(700)
@@ -411,7 +411,7 @@ def regressions(page, base):
     check(shown[65] == [], 'age 65: moderate-to-high items are hidden', shown[65])
 
     # incoming links are untrusted: red flags are dropped when state arrives in a #d= fragment
-    page.goto(base + 'about.html')
+    page.goto(base + 'not-ready.html')
     link = page.evaluate("p => encodeStateParam(p)", {'profile': dict(prof, symptoms=['Chest Pain', 'Back Pain', 'Fainting / Passing Out']), 'vitals': {}, 'diagnostics': {}, 'routine': {}})
     page.goto(base + 'symptoms.html#d=' + link)
     page.wait_for_timeout(700)
@@ -429,7 +429,7 @@ def regressions(page, base):
     check(burns[0] == burns[1] and burns[0] > 1000, 'weekly activities do not change the daily burn', burns)
 
     # pregnancy is out of scope: the profile page pauses with a care message instead of continuing
-    page.goto(base + 'about.html')
+    page.goto(base + 'not-ready.html')
     page.evaluate("k => sessionStorage.removeItem(k)", STATE_KEY)
     page.goto(base + 'profile.html')
     page.select_option('#f-sex', 'Female')
@@ -650,7 +650,7 @@ def save_and_open(browser, base):
     doc = json.loads(path.read_text())
     check(doc['fileType'] == 'kyh-vault' and doc['data']['state']['profile']['age'] == 45, 'file: envelope holds the answers')
     # a fresh browser (tab closed, other device): open brings everything back
-    page2 = ctx.new_page(); page2.goto(base + 'about.html'); page2.evaluate("() => sessionStorage.clear()")
+    page2 = ctx.new_page(); page2.goto(base + 'index.html'); page2.evaluate("() => sessionStorage.clear()")
     page2.goto(base + 'profile.html'); page2.wait_for_timeout(400)
     check(state_of(page2) is None or not (state_of(page2) or {}).get('profile', {}).get('age'), 'new session starts empty')
     page2.once('dialog', lambda d: d.accept())
@@ -678,7 +678,7 @@ def save_and_open(browser, base):
     check((state_of(page3) or {}).get('profile', {}).get('age') == 45, 'home: opening a file goes to Profile with the answers loaded')
     path.unlink(); bad.unlink()
     # the old "Remember my progress" option is gone, and an earlier remembered copy is carried into the tab once, then removed
-    page4 = ctx.new_page(); page4.goto(base + 'about.html')
+    page4 = ctx.new_page(); page4.goto(base + 'index.html')
     page4.evaluate("([k, s]) => { sessionStorage.clear(); localStorage.setItem('kyh_remember_v1', '1'); localStorage.setItem(k, JSON.stringify(s)); localStorage.setItem('kyh_brief_history_v1', 'old note'); }", [STATE_KEY, state])
     page4.goto(base + 'profile.html'); page4.wait_for_timeout(500)
     check(page4.locator('#f-remember').count() == 0 and 'Remember my progress' not in page4.inner_text('body'), 'profile: no Remember my progress option')
@@ -725,10 +725,8 @@ def lighter_start(browser, base):
     hrefs = page.eval_on_selector_all('a.btn', 'els => els.map(e => e.getAttribute("href"))')
     starts = [h for h in hrefs if h and not h.startswith('#')]
     check(starts and all(h.startswith('profile.html') for h in starts), 'home: every Start button goes to the profile', hrefs)
-    page.goto(base + 'about.html')
-    check(page.locator('input[type=checkbox]').count() == 0, 'about: no acknowledgement checkbox')
-    check(page.locator('#btn-continue').is_visible(), 'about: Continue is available straight away')
-    check(len((page.inner_text('main') or '').split()) < 260, 'about: short enough to read in under a minute')
+    page.goto(base + 'about.html'); page.wait_for_url(re.compile(r'index\.html#trust'))
+    check(page.locator('#trust').count() == 1, 'about.html is retired: it forwards to the home page')
 
     # profile: sex and age are all that is asked at first
     page.goto(base + 'profile.html')
@@ -874,7 +872,7 @@ def status_bar(browser, base):
             'symptoms': ['Back Pain'], 'dietType': 'Vegetarian', 'cuisine': 'Indian', 'medicalStatus': 'stable'}
     ctx = browser.new_context(viewport={'width': 390, 'height': 800})      # a phone is the tightest case
     page = ctx.new_page()
-    page.goto(base + 'about.html')
+    page.goto(base + 'index.html')
     page.evaluate("([k, s]) => sessionStorage.setItem(k, JSON.stringify(s))", [STATE_KEY, {'profile': prof, 'vitals': {}, 'diagnostics': {}, 'routine': {}}])
     bad = []
     for pg in ('index', 'about', 'profile', 'symptoms', 'diagnostics', 'routine', 'diet', 'summary', 'nextsteps', 'not-ready'):

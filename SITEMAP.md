@@ -17,7 +17,7 @@ index → profile (sex + age) → diagnostics (starter list) → routine (+ exer
 | # | Page | Step | What it does |
 |---|------|------|--------------|
 | 1 | `index.html` | Landing | Pitch, privacy badge, "Start Assessment" CTA, collapsible walkthrough video, three outcome cards (Decode / Optimize / Take Action). |
-| 2 | `about.html` | Intro | Short optional read: what KYH is, what it is not, privacy and sources. No acknowledgement checkbox. The home page and profile page link past it. |
+| – | `about.html` | (redirect) | Retired. Forwards to the home page (`index.html#trust`), where what KYH does, what it does not, your data and where the medical logic comes from now live. |
 | 3 | `profile.html` | Fine | Two modes. **Quick** (first visit): sex and age only (plus menstrual / menopause status for women, the pregnancy check), then straight to the tests. **Refine** (`#refine`, optional `&next=<page>` to return to Routine or Diet): height and weight (BMI, entered as a pair), dietary preference, and under "Add more detail" waist, waist-to-height gauge, India cutoffs toggle, smoking, alcohol, PCOS, cuisine, family history. Blank optional fields are stored as null; quick mode never overwrites details saved earlier. |
 | 4 | `not-ready.html` | Safety exit | Shown for pregnancy or other special-care status. Pauses the flow and points to a clinician. Link back to profile. |
 | 5 | `symptoms.html` | Fine | Searchable, categorised symptom and known-condition picker, plus optional vitals (fasting glucose, resting heart rate). Shapes every later recommendation. |
