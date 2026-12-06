@@ -19,8 +19,7 @@
   }
   function pick(area) {
     var p = profile();
-    var pool = window.FACTS.filter(function (f) { return f.status === 'ready' && (!area || f.area === area) && applies(f, p); })
-      .concat((window.EXPLAINERS || []).filter(function (x) { return (!area || x.area === area) && applies(x, p); }));
+    var pool = window.FACTS.filter(function (f) { return f.status === 'ready' && (!area || f.area === area) && applies(f, p); });
     if (!pool.length) return [];
     /* A different item on each visit: shuffled, and never starting with the one shown last time on this device (when there is a choice).
        The whole shuffled pool is returned so the card can step through it with the arrows. */
@@ -38,10 +37,10 @@
   }
   function factLink(f) { return (window.FACTS_SHARE_BASE || '') + 'f/' + f.id + '.html'; }
   function shareText(f) {
-    /* Each item carries its own post (`post` for facts, `share` for explainers): written for a feed, it says something useful on its own,
+    /* Each item carries its own post (`post`): written for a feed, it says something useful on its own,
        names the source, and does not repeat the headline. The headline and full text are on the item's own link and picture.
        Falls back to the headline if an item has no post. Kept well under X's 280 characters. */
-    return (f.post || f.share || f.headline) + '\n\n' + f.hook.text + ' ' + factLink(f);
+    return (f.post || f.headline) + '\n\n' + f.hook.text + ' ' + factLink(f);
   }
 
   /* One share routine for every Share button: system share sheet when the browser has one, otherwise a small
@@ -107,9 +106,9 @@
     var nav = null, count = null;
     function show(i) {
       idx = (i + pool.length) % pool.length; f = pool[idx];
-      card.querySelector('.fact-kicker').textContent = f.kind === 'explainer' ? 'Plain English' : f.kind === 'myth' ? 'Myth check' : 'Did you know?';
+      card.querySelector('.fact-kicker').textContent = f.kind === 'myth' ? 'Myth check' : 'Did you know?';
       card.querySelector('.fact-head').textContent = f.headline;
-      card.querySelector('.fact-body').textContent = f.body || f.claim;
+      card.querySelector('.fact-body').textContent = f.claim;
       var a = card.querySelector('.fact-src a'); a.href = f.source.url; a.textContent = f.source.org;
       if (count) count.textContent = (idx + 1) + ' / ' + pool.length;
       var m = document.getElementById('kyh-share-menu'); if (m) m.remove();

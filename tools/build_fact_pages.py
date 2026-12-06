@@ -16,15 +16,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'f')
 os.makedirs(OUT, exist_ok=True)
 
-js = ("global.window=global;require('%s/shared/data.facts.js');require('%s/shared/data.explainers.js');"
-      "console.log(JSON.stringify({f:FACTS,x:EXPLAINERS}))") % (ROOT, ROOT)
-data = json.loads(subprocess.check_output(['node', '-e', js]))
-# Explainers are shaped like facts for the page: their `body` plays the part of `claim`.
-facts = [f for f in data['f'] if f.get('status') == 'ready'] + [dict(x, claim=x['body']) for x in data['x']]
+js = "global.window=global;require('%s/shared/data.facts.js');console.log(JSON.stringify(FACTS))" % ROOT
+facts = [f for f in json.loads(subprocess.check_output(['node', '-e', js])) if f.get('status') == 'ready']
 ids = [f['id'] for f in facts]
-assert len(ids) == len(set(ids)), 'fact and explainer ids must be unique: ' + str([i for i in ids if ids.count(i) > 1])
+assert len(ids) == len(set(ids)), 'fact ids must be unique: ' + str([i for i in ids if ids.count(i) > 1])
 e = lambda s: html.escape(s, quote=True)
-KICK = {'fact': 'Did you know?', 'myth': 'Myth check', 'explainer': 'Plain English'}
+KICK = {'fact': 'Did you know?', 'myth': 'Myth check'}
 
 def image_html(f):
     import base64
@@ -76,7 +73,7 @@ h1{{font-size:32px;line-height:1.15;margin:0 0 14px}}p{{margin:0 0 14px}}.cav{{f
 <div class="k">{e(KICK.get(f['kind'], 'Did you know?'))}</div>
 <h1>{e(f['headline'])}</h1><p>{e(f['claim'])}</p>{cav}
 <p class="src">Source: <a href="{e(s['url'])}" rel="noopener">{e(s['org'])}: {e(s['title'])}</a></p>
-<div class="cta"><p>{e(f['hook']['text'])}</p><a class="btn" href="{e(target)}?ref={'explain' if f['kind'] == 'explainer' else 'fact'}-{e(f['id'])}">{e(f['hook']['cta'])}</a>
+<div class="cta"><p>{e(f['hook']['text'])}</p><a class="btn" href="{e(target)}?ref=fact-{e(f['id'])}">{e(f['hook']['cta'])}</a>
 <div class="fine">Free. Private: your answers stay in your browser. Not medical advice.</div></div>
 </main></body></html>"""
 

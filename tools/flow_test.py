@@ -448,12 +448,12 @@ def fact_cards(browser, base):
         fid = page.evaluate("() => document.querySelector('#fact-card .fact-src a').href")
         check(page.locator('#fact-card .fact-head').inner_text().strip() != '' and fid.startswith('http'), f'fact card on {pg} has headline and source link', fid)
         if area:
-            ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t) || EXPLAINERS.some(x => x.area === a && x.headline === t); }", area)
-            check(ok, f'card on {pg} is a {area} fact or explainer')
-        check(page.locator('#fact-card').count() == 1, f'{pg} shows exactly one fact or explainer card')
+            ok = page.evaluate("(a) => { const t = document.querySelector('#fact-card .fact-head').textContent; return FACTS.some(f => f.area === a && f.status === 'ready' && f.headline === t) ; }", area)
+            check(ok, f'card on {pg} is a {area} fact')
+        check(page.locator('#fact-card').count() == 1, f'{pg} shows exactly one fact card')
     page.evaluate("() => { window.matchMedia = q => ({ matches: /coarse/.test(q), addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
     page.click('#fact-share'); page.wait_for_timeout(300)
-    check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\/f\/[a-z0-9-]+\.html/.test(window.__fs.text) && (it => !!it && window.__fs.text.includes(it.post || it.share))(FACTS.concat(EXPLAINERS).find(x => x.headline === document.querySelector('#fact-card .fact-head').innerText.trim()))"), 'fact Share sends the fact and the link together in the text, never a bare link')
+    check(page.evaluate("() => !!window.__fs && !window.__fs.url && window.__fs.text.length > 80 && /\/f\/[a-z0-9-]+\.html/.test(window.__fs.text) && (it => !!it && window.__fs.text.includes(it.post))(FACTS.find(x => x.headline === document.querySelector('#fact-card .fact-head').innerText.trim()))"), 'fact Share sends the fact and the link together in the text, never a bare link')
     h0 = page.locator('#fact-card .fact-head').inner_text()
     page.click('#fact-next'); h1 = page.locator('#fact-card .fact-head').inner_text()
     page.click('#fact-prev'); h2 = page.locator('#fact-card .fact-head').inner_text()
@@ -462,7 +462,7 @@ def fact_cards(browser, base):
     cnt = page.locator('.fact-count').inner_text().strip()
     page.evaluate("() => { window.__fs = null; }"); page.click('#fact-next'); page.click('#fact-share'); page.wait_for_timeout(300)
     shown = page.locator('#fact-card .fact-head').inner_text().strip()
-    check(bool(page.evaluate("(h) => { const it = FACTS.concat(EXPLAINERS).find(x => x.headline === h); return !!window.__fs && !!it && window.__fs.text.includes(it.post || it.share); }", shown)) and cnt.split(' / ')[1].isdigit(), 'after browsing, Share sends the item on screen; counter shows position', cnt)
+    check(bool(page.evaluate("(h) => { const it = FACTS.find(x => x.headline === h); return !!window.__fs && !!it && window.__fs.text.includes(it.post); }", shown)) and cnt.split(' / ')[1].isdigit(), 'after browsing, Share sends the item on screen; counter shows position', cnt)
     check(page.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"), 'fact card with arrows fits a 390px phone')
     seen = []
     for _ in range(8):
@@ -475,21 +475,18 @@ def fact_cards(browser, base):
     check('reviewed' not in page.locator('.fact-src').inner_text().lower(), 'fact card shows no review date')
     txt = page.evaluate("() => { const f = FACTS.find(x => x.status === 'ready'); return KYH_FACT_SHARE_TEXT(f); }")
     check('vividnova.com/kyh/f/' in txt and txt.count('\n') <= 2 and 'Source' not in txt and 'caveat' not in txt.lower(), 'share text is short: headline, one line asking the reader to act, and the fact\'s own link', txt[-120:])
-    lens = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => { const t = KYH_FACT_SHARE_TEXT(f), p = f.post || f.share || ''; return [f.id, t.replace(/https:\\/\\/\\S+/, 'x'.repeat(23)).length, p.length >= 40 && p.length <= 200 && t.includes(p), p.trim().toLowerCase().startsWith(f.headline.trim().toLowerCase())]; })")
+    lens = page.evaluate("() => FACTS.filter(f => f.status === 'ready').map(f => { const t = KYH_FACT_SHARE_TEXT(f), p = f.post || ''; return [f.id, t.replace(/https:\\/\\/\\S+/, 'x'.repeat(23)).length, p.length >= 40 && p.length <= 200 && t.includes(p), p.trim().toLowerCase().startsWith(f.headline.trim().toLowerCase())]; })")
     over = [x[0] for x in lens if x[1] > 280]; weak = [x[0] for x in lens if not x[2]]; echo = [x[0] for x in lens if x[3]]
     check(not over and not weak and not echo, 'every post is its own 40 to 200 character text, fits X (280 with the link) and does not repeat the headline', str((over + weak + echo)[:5]))
     import os, re as _re
-    facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').concat(EXPLAINERS).map(f => ({id: f.id, h: f.headline}))")
-    ex = page.evaluate("() => ({list: EXPLAINERS, ok: EXPLAINER_APPROVED_SOURCES, ids: FACTS.map(f => f.id)})")
-    exbad = [x['id'] for x in ex['list'] if not (x['source']['org'] in ex['ok'] and x['source']['url'].startswith('https://') and x['body'] and x['headline'] and x['hook']['text'] and x['id'] not in ex['ids'])]
-    check(len(ex['list']) >= 20 and not exbad, 'explainers all have body, headline, hook, an approved source with a link, and an id no fact uses', str(exbad))
+    facts_ready = page.evaluate("() => FACTS.filter(f => f.status === 'ready').map(f => ({id: f.id, h: f.headline}))")
     bad = []
     for f in facts_ready:
         hp = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'f', f['id'] + '.html')
         if not (os.path.exists(hp) and os.path.exists(hp[:-5] + '.png')): bad.append(f['id'] + ' (missing)'); continue
         h = open(hp, encoding='utf-8').read()
         if ('og:image" content="https://vividnova.com/kyh/f/' + f['id'] + '.png"') not in h or 'summary_large_image' not in h or 'f/' + f['id'] + '.html' not in h: bad.append(f['id'] + ' (tags)')
-    check(not bad, 'every ready fact and explainer has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
+    check(not bad, 'every ready fact has its own share page and picture with its own share tags (run tools/build_fact_pages.py)', str(bad[:5]))
     check('52' not in txt and 'Vegetarian' not in txt and 'Female' not in txt, 'share text carries no personal answers')
     # a touch-screen laptop (touch but also a mouse) must get our own menu with X, not the system sheet
     page.evaluate("() => { window.matchMedia = q => ({ matches: true, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} }); Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' }); window.__fs = null; navigator.share = d => { window.__fs = d; return Promise.resolve(); }; }")
