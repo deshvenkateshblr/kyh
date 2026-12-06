@@ -925,6 +925,11 @@ def status_bar(browser, base):
     msg = (q.get('subject', [''])[0] + ' ' + q.get('body', [''])[0])
     check('Version: ' + open('VERSION').read().strip() in msg and 'build ' in msg and 'Page: profile' in msg, 'feedback: email carries the version and page', msg[-80:])
     check(not any(w in msg for w in ('Back Pain', '172', 'Vegetarian', 'Male')), 'feedback: no health answers are put in the email')
+    check('What were you trying to do' in msg and 'confusing' in msg and 'send to a friend' in msg, 'feedback: the email asks three simple questions')
+    page.goto(base + 'summary.html'); page.wait_for_timeout(600)
+    fb = page.locator('#beta-feedback a[data-kyh-feedback]')
+    check(fb.count() == 1 and (fb.get_attribute('href') or '').startswith('mailto:info@vividnova.com') and 'confusing' in unquote(fb.get_attribute('href') or ''), 'feedback: the last page invites feedback with the same email')
+    page.goto(base + 'profile.html'); page.wait_for_timeout(300)
 
     # Refresh reloads and keeps the answers
     page.evaluate("() => { window.__marker = 1; }")

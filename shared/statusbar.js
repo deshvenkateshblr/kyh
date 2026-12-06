@@ -49,9 +49,15 @@
     document.head.appendChild(st);
 
     var subject = 'KYH feedback (v' + V + ')';
-    var body = 'Hi,\n\n[Write your feedback here. Please do not include personal health details.]\n\n' +
+    var body = 'Hi,\n\nThank you for trying KYH. A few lines are enough:\n\n' +
+               '1. What were you trying to do?\n\n2. What was confusing, slow or missing?\n\n3. Is there anything here you would send to a friend or family member? Which part?\n\n' +
+               '(Please do not include personal health details.)\n\n' +
                '---\nVersion: ' + V + ' (build ' + B + ')\nPage: ' + pageName();
     var mailto = 'mailto:' + FEEDBACK_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+
+    window.KYH_FEEDBACK_MAILTO = mailto;
+    document.querySelectorAll('[data-kyh-feedback]').forEach(function (a) { a.href = mailto; });
+    document.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('#kyh-sb-feedback, [data-kyh-feedback]') : null; if (t && window.KYH_COUNT) window.KYH_COUNT('feedback/open'); });
 
     var bar = document.createElement('div');
     bar.id = 'kyh-statusbar';
@@ -60,7 +66,7 @@
       '<span class="kyh-sb-v" title="Build ' + B.replace(/[<>&"]/g, '') + '">KYH &middot; v' + V.replace(/[<>&"]/g, '') + '</span>' +
       '<span class="kyh-sb-actions">' +
         '<button type="button" id="kyh-sb-refresh" title="Reload this page with the latest version. Your answers are kept.">Refresh</button>' +
-        '<a id="kyh-sb-feedback" href="' + mailto + '">Feedback</a>' +
+        '<a id="kyh-sb-feedback" href="' + mailto + '">Send feedback</a>' +
       '</span>';
     document.body.appendChild(bar);
     document.body.classList.add('kyh-has-statusbar');
