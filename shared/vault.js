@@ -37,6 +37,7 @@
 
   function save() {
     if (!hasAnswers(currentState())) { note('Nothing to save yet. Fill in a step first, then save.', true); return null; }
+    try { if (window.KYH_COUNT) window.KYH_COUNT('file/save'); } catch (e) {}
     var payload = buildFile();
     var name = 'kyh-' + new Date().toISOString().slice(0, 10) + EXT;
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: isPhone() ? 'application/octet-stream' : 'application/json' });   // generic type: iOS keeps the .kyh name
@@ -66,6 +67,7 @@
   }
 
   async function openFile(file) {
+    try { if (window.KYH_COUNT) window.KYH_COUNT('file/open'); } catch (e) {}
     try {
       var r = parse(await file.text());
       if (r.error) return note(esc(r.error));

@@ -43,6 +43,7 @@ index → profile (sex + age) → diagnostics (starter list) → routine (+ exer
 | `statusbar.js` | One-line fixed bar on every flow page: release number from the `VERSION` file (1.0, 1.1, ...; edit that file to bump it, `tools/stamp.py` writes it in; the build id stays in the tooltip and the feedback email), Refresh (reloads; answers are kept), Feedback (mailto info@vividnova.com carrying only version and page). Hidden when printing. |
 | `movement-plan.js` | `mountMovementPlan(root, state, onNext)`: the exercise shortlist, mounted inside `routine.html`. |
 | `diet-targets.js` | `mountDietTargets(root, state, onFinish)`: calorie, macro, water and nutrient targets, mounted inside `diet.html`. |
+| `counter.js` | Optional anonymous visit counter (GoatCounter). Off until a code is set; sends page names and tap names only. See README. |
 | `icons.js` | Shared SVG icon set. |
 | `data.symptoms.js`, `data.diagnostics.js`, `data.activities.js`, `data.exercises.js`, `data.diet.js`, `data.cuisine.js`, `data.routine.js` | Content databases. `data.routine.js` is currently empty. |
 | `data.videos.sb.js`, `data.videos.nbs.js`, `drsk_video_data.js`, `ayushyp_video_data.js`, `curated_routine_video_data.js` | Curated video libraries. |

@@ -691,6 +691,37 @@ def save_and_open(browser, base):
     ctx.close()
 
 
+def visit_counter(browser, base):
+    """The counter is off by default, sends only page names and tap names, and respects Do Not Track and the opt-out."""
+    def run(init, url, actions=None, ctx_kw=None):
+        ctx = browser.new_context(**(ctx_kw or {}))
+        hits = []
+        ctx.route('**/*.goatcounter.com/**', lambda route: (hits.append(route.request.url), route.fulfill(status=200, content_type='image/gif', body=b'GIF89a'))[1])
+        pg = ctx.new_page()
+        if init: pg.add_init_script(init)
+        pg.goto(base + url); pg.wait_for_timeout(500)
+        if actions: actions(pg); pg.wait_for_timeout(400)
+        ctx.close(); return hits
+    ON = "window.KYH_COUNTER_CODE = 'testsite'; window.KYH_COUNTER_ANYHOST = true;"
+    check(run('', 'index.html') == [], 'counter: sends nothing until a site code is set')
+    h = run(ON, 'diagnostics.html#d=SECRETANSWERS?x=1')
+    check(len(h) == 1 and 'p=%2Fdiagnostics.html' in h[0] and 'SECRET' not in h[0] and 'x%3D1' not in h[0] and h[0].startswith('https://testsite.goatcounter.com/count'), 'counter: one page view, the page name only (nothing after # or ?)', str(h)[:200])
+    check(run(ON + "Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });", 'index.html') == [], 'counter: silent when the browser says Do Not Track')
+    check(run(ON + "Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true });", 'index.html') == [], 'counter: silent with Global Privacy Control')
+    check(run(ON + "localStorage.setItem('kyh_nocount', '1');", 'index.html') == [], 'counter: silent after the person turns it off')
+    def tog(pg):
+        pg.click('#count-toggle')
+        check(pg.evaluate("() => localStorage.getItem('kyh_nocount')") == '1', 'counter: the home-page button turns counting off')
+    run(ON, 'index.html', tog)
+    h = run(ON, 'diagnostics.html', lambda pg: (pg.click('#fact-share'), pg.wait_for_timeout(200)), {'viewport': {'width': 1100, 'height': 800}})
+    ev = [x for x in h if 'e=true' in x]
+    check(any('event%2Fshare-fact%2F' in x for x in ev) and any('event%2Fshare%2Fopen' in x for x in ev), 'counter: a Share tap is counted as an event (fact id only)', str(ev)[:240])
+    h = run(ON, 'index.html?ref=fact-niddk-kidneys', None)
+    check(any('came-from%2Ffact-niddk-kidneys' in x for x in h), 'counter: an arrival from a shared fact is counted by its fact id')
+    from urllib.parse import unquote
+    allhits = run(ON, 'profile.html') + h
+    check(not any(w in unquote(x).lower() for x in allhits for w in ('age=', 'sex=', 'symptom', 'weight')), 'counter: no answers appear in anything sent')
+
 def hidden_unit_does_not_block(browser, base):
     print('\nProfile: a hidden unit box must not block Continue')
     page = browser.new_page(viewport={'width': 1000, 'height': 900})
@@ -939,6 +970,10 @@ def main():
             merged_steps(browser, base)
         except Exception as e:
             check(False, 'merged steps checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
+        try:
+            visit_counter(browser, base)
+        except Exception as e:
+            check(False, 'counter checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
         try:
             lighter_start(browser, base)
         except Exception as e:

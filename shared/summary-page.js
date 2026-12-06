@@ -160,7 +160,7 @@ function wireExportActions() {
   const sh = document.getElementById('btn-share-kyh');
   if (sh) sh.addEventListener('click', () => {
     const link = (window.FACTS_SHARE_BASE || 'https://vividnova.com/kyh/') + '?ref=finish';
-    const text = 'I used KYH to get ready for my doctor visit: a starter list of tests and a one-page brief of questions. Free and private, nothing leaves the browser.';
+    const text = 'I used KYH to get ready for my doctor visit: a starter list of tests and a one-page brief of questions. Free, and your answers stay in your browser.';
     if (window.KYH_SHARE) window.KYH_SHARE({ title: 'KYH: Know Your Health', text: text, url: link }, sh);
     else if (!window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + link), '_blank')) alert('Copy this link to share: ' + link);
   });

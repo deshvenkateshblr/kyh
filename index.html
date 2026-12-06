@@ -223,6 +223,7 @@
     .panel.logic { grid-column: 1 / -1; }
     .panel.logic p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-soft); }
     #data { scroll-margin-top: 72px; }
+    .linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--teal); text-decoration: underline; cursor: pointer; }
     .data-grid { grid-template-columns: 1.4fr 1fr; align-items: stretch; }
     .filecard { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; background: var(--teal-soft); }
     .filecard-art { width: 84px; height: auto; }
@@ -288,7 +289,7 @@
 <!-- share:start -->
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://vividnova.com/kyh/">
-<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261206-8f4283a">
+<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261206-870ab0b">
 <meta name="theme-color" content="#1f7a6d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
@@ -296,7 +297,7 @@
 <meta property="og:title" content="KYH — Know Your Health: understand your health first">
 <meta property="og:description" content="Understand your health: KYH turns your symptoms, routine and diet into tests, exercises and questions to take to your doctor. Private and free.">
 <meta property="og:url" content="https://vividnova.com/kyh/">
-<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261206-8f4283a">
+<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261206-870ab0b">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="KYH — Know Your Health">
@@ -308,7 +309,7 @@
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <a href="index.html" aria-label="KYH home"><img src="shared/assets/kyh_logo_final.png?v=20261206-8f4283a" alt="KYH — Know Your Health"></a>
+      <a href="index.html" aria-label="KYH home"><img src="shared/assets/kyh_logo_final.png?v=20261206-870ab0b" alt="KYH — Know Your Health"></a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#dimensions">3 Dimensions</a>
         <a href="#journey">How it works</a>
@@ -324,7 +325,7 @@
     <section class="hero" style="padding-bottom: clamp(56px, 8vw, 104px);">
       <div class="wrap hero-grid">
         <div>
-          <div class="badge"><span class="dot" aria-hidden="true"></span><span><strong>Privacy first:</strong> runs in your browser. Nothing stored on a server.</span></div>
+          <div class="badge"><span class="dot" aria-hidden="true"></span><span><strong>Privacy first:</strong> your answers stay in your browser. Nothing stored on a server.</span></div>
           <h1>Health comes first. <em>Understand yours.</em></h1>
           <p class="lede">Your health is what everything else depends on. Answer two quick questions for a starter list of tests in about a minute, then add your routine and diet for a fuller picture in around ten.</p>
           <p class="hero-action"><strong>Walk into your doctor's visit prepared.</strong> If it is time to see one, you leave with a one-page brief of questions.</p>
@@ -463,7 +464,7 @@
         <p class="eyebrow">Quick walkthrough</p>
         <h2 style="margin-bottom:32px;">See KYH in action</h2>
         <div class="video-poster" id="videoPoster">
-          <img class="logo" src="shared/assets/kyh_logo_final.png?v=20261206-8f4283a" alt="">
+          <img class="logo" src="shared/assets/kyh_logo_final.png?v=20261206-870ab0b" alt="">
           <button type="button" class="play" id="playBtn" aria-label="Play the walkthrough video"><span aria-hidden="true">&#9654;</span> Watch walkthrough</button>
         </div>
       </div>
@@ -481,7 +482,7 @@
             <h3>Private by design</h3>
             <ul>
               <li><span><b>Save</b> your answers as a single .kyh file. <b>Open</b> it on any device to carry on.</span></li>
-              <li>No account, no server, no tracking. Nothing leaves your browser unless you share a file or link. Only the optional learning videos load from YouTube.</li>
+              <li>No account and no cookies. Your answers never leave your browser unless you share a file or link. We count anonymous visits and taps, such as Share, to see what helps, and never your answers. Only the optional learning videos load from YouTube. <span id="count-opt"></span></li>
               <li>Keep a copy of the file somewhere safe. It holds your health answers, so keep it private. Nobody else has one, so we cannot recover it for you.</li>
             </ul>
           </div>
@@ -576,7 +577,8 @@
       els.forEach(function (e, i) { e.style.transitionDelay = (i % 3) * 70 + 'ms'; io.observe(e); });
     })();
   </script>
-<script src="shared/vault.js?v=20261206-8f4283a"></script>
-<script src="shared/statusbar.js?v=20261206-8f4283a"></script>
+<script src="shared/counter.js?v=20261206-870ab0b"></script>
+<script src="shared/vault.js?v=20261206-870ab0b"></script>
+<script src="shared/statusbar.js?v=20261206-870ab0b"></script>
 </body>
 </html>

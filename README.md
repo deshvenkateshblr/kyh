@@ -17,6 +17,10 @@ Live: https://vividnova.com/kyh/
 ## Save and Open
 Every page has **Open** and **Save** (home page: in the top bar). Save downloads one `.kyh` file with the person's answers and Doctor Brief notes (plain JSON, envelope `{app, fileType:'kyh-vault', version, savedAt, data:{state, briefHistory}}`); Open puts them back, on any device or after the tab was closed. One tap, no dialog, nothing nags while someone works. The code is `shared/vault.js`; the file is checked and cleaned with `sanitizeIncomingState` before use. It is the same idea as KYF's Save Data and KYT's Save.
 
+## Visit counter (optional, off until you set a code)
+`shared/counter.js` counts anonymous page views and a few taps (Share, Save, Open, Start) through GoatCounter, which uses no cookies and stores no personal data. It sends the page name only (never anything after `#` or `?`), never answers, and stays silent for Do Not Track, Global Privacy Control, localhost and anyone who turns it off with the button in the home page's "Your data" section.
+To switch on: create a free site at goatcounter.com, put its code in `CODE` at the top of `shared/counter.js`, run `python3 tools/stamp.py`, deploy. Read the numbers at `https://<code>.goatcounter.com`. Events to look at: `share-fact/<id>` (which fact people share), `share/whatsapp|x|copy|more|system`, `came-from/fact-<id>` (arrivals from a shared fact), `home/start`, `file/save`, `file/open`. The page views give the funnel: home, profile, tests, routine, diet, summary, next steps.
+
 ## Structure
 - `*.html` — one page per step (index, profile, symptoms, routine, diagnostics, diet, summary, next steps; `about.html` only forwards to the home page)
 - `kyf_teaser.html` — teaser launch page (video, then forwards to the home page)

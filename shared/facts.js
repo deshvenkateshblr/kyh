@@ -29,6 +29,7 @@
     return pool;
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function cnt(name) { try { if (window.KYH_COUNT) window.KYH_COUNT(name); } catch (e) {} }   /* anonymous tap count; see shared/counter.js */
   function isMobileDevice() {
     var n = navigator, ua = n.userAgent || '';
     if (n.userAgentData && typeof n.userAgentData.mobile === 'boolean' && n.userAgentData.mobile) return true;
@@ -58,15 +59,17 @@
     var msg = document.createElement('span'); msg.setAttribute('role', 'status'); msg.style.cssText = 'font-size:13px;';
     function b(label, fn) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn secondary'; x.textContent = label; x.addEventListener('click', fn); m.appendChild(x); return x; }
     b('WhatsApp', function () {
+      cnt('share/whatsapp');
       var w = window.open('https://wa.me/?text=' + encodeURIComponent(o.text + ' ' + o.url), '_blank');
       if (w) { try { w.opener = null; } catch (e) {} } else msg.textContent = 'Your browser blocked the pop-up. Use Copy link instead.';
     });
     b('Post on X', function () {
+      cnt('share/x');
       var w = window.open('https://x.com/intent/post?text=' + encodeURIComponent(o.text) + '&url=' + encodeURIComponent(o.url), '_blank');
       if (w) { try { w.opener = null; } catch (e) {} } else msg.textContent = 'Your browser blocked the pop-up. Use Copy link instead.';
     });
-    b('Copy link', function () { copyText(o.url).then(function () { msg.textContent = 'Link copied \u2713'; }, function () { msg.textContent = 'Could not copy. The link is ' + o.url; }); });
-    if (navigator.share) b('More options', function () { sheet(o).catch(function () {}); });
+    b('Copy link', function () { cnt('share/copy'); copyText(o.url).then(function () { msg.textContent = 'Link copied \u2713'; }, function () { msg.textContent = 'Could not copy. The link is ' + o.url; }); });
+    if (navigator.share) b('More options', function () { cnt('share/more'); sheet(o).catch(function () {}); });
     var cl = b('Close', function () { m.remove(); }); cl.style.border = '0';
     m.appendChild(msg);
     (anchor.parentNode || document.body).insertAdjacentElement('afterend', m);
@@ -82,7 +85,9 @@
   window.KYH_SHARE = function (o, anchor) {
     /* Only real phones and tablets get the system share sheet. A Windows or Mac computer, even with a touch screen, gets our own menu, because the system sheet there lists only installed apps and has no X. */
     var phone = isMobileDevice();
+    cnt('share/open');
     if (navigator.share && phone) {
+      cnt('share/system');
       return sheet(o).catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(anchor || document.body, o); });
     }
     shareMenu(anchor || document.body, o); return Promise.resolve();
@@ -102,7 +107,7 @@
     var box = document.getElementById('fact-actions');
     function btn(label, id, secondary) { var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'btn' + (secondary ? ' secondary' : ''); b.textContent = label; box.appendChild(b); return b; }
     var sb = btn('Share', 'fact-share');
-    sb.addEventListener('click', function () { var link = factLink(f); window.KYH_SHARE({ title: f.headline, text: shareText(f).replace(' ' + link, ''), url: link }, sb); });
+    sb.addEventListener('click', function () { cnt('share-fact/' + f.id); var link = factLink(f); window.KYH_SHARE({ title: f.headline, text: shareText(f).replace(' ' + link, ''), url: link }, sb); });
     var nav = null, count = null;
     function show(i) {
       idx = (i + pool.length) % pool.length; f = pool[idx];
