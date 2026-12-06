@@ -32,7 +32,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "Think of a CBC as a general roll call for your blood cells. It checks your red cells, white cells, and platelets to make sure your immune system is happy and you're not running low on iron or fighting off a hidden bug."
+    "extended_info": "Think of a CBC as a general roll call for your blood cells. It checks your red cells, white cells, and platelets to make sure your immune system is happy and you're not running low on iron or fighting off a hidden bug.",
+    "video_url": "https://www.youtube.com/watch?v=Mj1I9fIwCuw"
   },
   {
     "test": "Lipid Profile",
@@ -118,7 +119,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "Your thyroid is basically your body's thermostat. This test checks if it's running too hot or too cold, which can explain things like unexplained fatigue, weight changes, or feeling constantly chilly."
+    "extended_info": "Your thyroid is basically your body's thermostat. This test checks if it's running too hot or too cold, which can explain things like unexplained fatigue, weight changes, or feeling constantly chilly.",
+    "video_url": "https://www.youtube.com/watch?v=KactxwTX4ZQ"
   },
   {
     "test": "Basic Metabolic Panel",
@@ -379,7 +381,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "Fasting (8-12 hours) recommended",
-    "extended_info": "A full report card for your liver! It checks the enzymes and proteins your liver makes to ensure your body's main detox factory is happy and not overworked."
+    "extended_info": "A full report card for your liver! It checks the enzymes and proteins your liver makes to ensure your body's main detox factory is happy and not overworked.",
+    "video_url": "https://www.youtube.com/watch?v=iWwVY1wha4U"
   },
   {
     "test": "Kidney Function Tests",
