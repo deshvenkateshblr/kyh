@@ -82,7 +82,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "The 'sunshine vitamin' test! It checks if you have enough Vitamin D, which is super important for keeping your bones strong, your mood up, and your immune system ready to fight."
+    "extended_info": "The 'sunshine vitamin' test! It checks if you have enough Vitamin D, which is super important for keeping your bones strong, your mood up, and your immune system ready to fight.",
+    "video_url": "https://www.youtube.com/watch?v=8pt8OafMKQw"
   },
   {
     "test": "Thyroid Function Test",
@@ -249,7 +250,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "Fasting (8-12 hours) recommended",
-    "extended_info": "B12 is brain and nerve fuel. If you're feeling unusually tired, foggy, or getting weird tingling in your hands and feet, this test checks if your tank is running low."
+    "extended_info": "B12 is brain and nerve fuel. If you're feeling unusually tired, foggy, or getting weird tingling in your hands and feet, this test checks if your tank is running low.",
+    "video_url": "https://www.youtube.com/watch?v=8pt8OafMKQw"
   },
   {
     "test": "Folic Acid",

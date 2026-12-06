@@ -555,7 +555,8 @@ def test_videos(browser, base):
     # make sure the CBC card is on screen
     page.evaluate("i => document.getElementById('dx-standard-' + i).closest('.test-card').style.display = ''", idx)
     btn = page.locator(f'.demo-toggle-btn[data-index="{idx}"]')
-    check(btn.count() == 1 and page.locator('.demo-toggle-btn').count() == 1, 'only the test with a video gets View Details')
+    want = page.evaluate("() => [...document.querySelectorAll('.test-card')].filter(c => (DIAG.find(d => d.test === c.dataset.test) || {}).video_url).length")
+    check(btn.count() == 1 and page.locator('.demo-toggle-btn').count() == want, 'only tests with a video get View Details', f'{want} expected')
     page.evaluate("i => { const c = document.getElementById('dx-standard-' + i).closest('.test-card'); let n = c; while (n && n !== document.body) { n.hidden = false; n.style.display = n.style.display === 'none' ? '' : n.style.display; n = n.parentElement; } }", idx)
     btn.evaluate('b => b.click()')
     page.wait_for_timeout(200)
