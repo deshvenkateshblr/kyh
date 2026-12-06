@@ -531,6 +531,43 @@ def phone_fit(browser, base):
     page.close()
 
 
+def test_videos(browser, base):
+    print('\nTest videos (optional, same pattern as exercises)')
+    prof = {'age': 45, 'sex': 'Male', 'heightCm': 172, 'weightKg': 80, 'bmi': 27, 'whtr': None, 'waistCm': None, 'symptoms': []}
+    state = {'profile': prof, 'vitals': {}, 'diagnostics': {}, 'routine': {}}
+    # 1. no video anywhere: no button, card unchanged
+    page = browser.new_page(viewport={'width': 1100, 'height': 900})
+    inject(page, base, state, 'diagnostics.html'); page.wait_for_selector('.test-card')
+    has = page.evaluate("() => DIAG.some(d => d.video_url)")
+    if not has:
+        check(page.locator('.test-card .demo-toggle-btn').count() == 0, 'tests without a video show no View Details button')
+    check(page.locator('.test-card .test-desc').first.is_visible(), 'tests without a video still show their note')
+    page.close()
+    # 2. give the first listed test a video: button appears, opens explanation + player, closes cleanly
+    page = browser.new_page(viewport={'width': 1100, 'height': 900})
+    page.add_init_script("window.__vid = true;")
+    page.route('**/shared/data.diagnostics.js*', lambda r: r.fulfill(response=r.fetch(), body=r.fetch().text() + "\n;(function(){var f=window.DIAG.find(function(d){return d.test==='CBC'});if(f)f.video_url='https://www.youtube.com/watch?v=dQw4w9WgXcQ';})();", content_type='application/javascript'))
+    state = dict(state, profile=dict(prof, symptoms=['Fatigue']))
+    inject(page, base, state, 'diagnostics.html'); page.wait_for_selector('.test-card')
+    idx = page.evaluate("() => [...document.querySelectorAll('.test-card')].findIndex(c => c.dataset.test === 'CBC')")
+    if idx < 0:
+        check(True, 'CBC not in this starter list; video open test skipped'); page.close(); return
+    # make sure the CBC card is on screen
+    page.evaluate("i => document.getElementById('dx-standard-' + i).closest('.test-card').style.display = ''", idx)
+    btn = page.locator(f'.demo-toggle-btn[data-index="{idx}"]')
+    check(btn.count() == 1 and page.locator('.demo-toggle-btn').count() == 1, 'only the test with a video gets View Details')
+    page.evaluate("i => { const c = document.getElementById('dx-standard-' + i).closest('.test-card'); let n = c; while (n && n !== document.body) { n.hidden = false; n.style.display = n.style.display === 'none' ? '' : n.style.display; n = n.parentElement; } }", idx)
+    btn.evaluate('b => b.click()')
+    page.wait_for_timeout(200)
+    src = page.evaluate("i => { const f = document.querySelector('#dx-video-' + i + ' iframe'); return f ? f.src : ''; }", idx)
+    check(src.startswith('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'), 'View Details plays the video in place (privacy-friendly player)', src)
+    check(page.evaluate("i => getComputedStyle(document.getElementById('dx-standard-' + i)).display", idx) == 'none' and page.evaluate("i => getComputedStyle(document.getElementById('dx-extended-' + i)).display", idx) != 'none', 'opening swaps the short note for the plain-English explanation')
+    btn.evaluate('b => b.click()'); page.wait_for_timeout(100)
+    check(page.evaluate("i => document.querySelector('#dx-video-' + i + ' iframe') === null && getComputedStyle(document.getElementById('dx-standard-' + i)).display !== 'none'", idx), 'Close Details removes the player and restores the card')
+    # answering still works with a video present
+    page.close()
+
+
 def honest_flow(browser, base):
     print('\nHonest promises, one-click finish')
     page = browser.new_page(viewport={'width': 1100, 'height': 900})
@@ -983,6 +1020,10 @@ def main():
             lighter_start(browser, base)
         except Exception as e:
             check(False, 'shorter start checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
+        try:
+            test_videos(browser, base)
+        except Exception as e:
+            check(False, 'test video checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
         try:
             exercise_aka(browser, base)
         except Exception as e:

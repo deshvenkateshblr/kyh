@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="See the lab tests most relevant to your age, sex and symptoms, note when you last had each one, and take the list to your doctor.">
 <title>Tests matched to you — KYH</title>
-<link rel="stylesheet" href="shared/styles.css?v=20261206-3600f39">
+<link rel="stylesheet" href="shared/styles.css?v=20261206-0bae5f6">
 <style>
 .refine-panel .refine-step { border-top:1px solid var(--line); padding:16px 0 4px; margin-top:16px; }
 .refine-panel .refine-step:first-child { border-top:0; margin-top:0; padding-top:0; }
@@ -17,7 +17,7 @@
 </style>
 <!-- share:start -->
 <meta name="robots" content="noindex, follow">
-<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261206-3600f39">
+<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261206-0bae5f6">
 <meta name="theme-color" content="#1f7a6d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
@@ -25,7 +25,7 @@
 <meta property="og:title" content="Tests matched to you — KYH">
 <meta property="og:description" content="See the lab tests most relevant to your age, sex and symptoms, note when you last had each one, and take the list to your doctor.">
 <meta property="og:url" content="https://vividnova.com/kyh/diagnostics.html">
-<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261206-3600f39">
+<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261206-0bae5f6">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="KYH — Know Your Health">
@@ -43,12 +43,12 @@
 
 <footer id="app-footer"></footer>
 
-<script src="shared/counter.js?v=20261206-3600f39"></script>
+<script src="shared/counter.js?v=20261206-0bae5f6"></script>
 
-<script src="shared/data.diagnostics.js?v=20261206-3600f39"></script>
-<script src="shared/utils.js?v=20261206-3600f39"></script>
-<script src="shared/data.symptoms.js?v=20261206-3600f39"></script>
-<script src="shared/vault.js?v=20261206-3600f39"></script>
+<script src="shared/data.diagnostics.js?v=20261206-0bae5f6"></script>
+<script src="shared/utils.js?v=20261206-0bae5f6"></script>
+<script src="shared/data.symptoms.js?v=20261206-0bae5f6"></script>
+<script src="shared/vault.js?v=20261206-0bae5f6"></script>
 <script>
 const state = loadState();
 renderHeader('diagnostics', 'KYH-Diagnostics');
@@ -354,6 +354,7 @@ function renderResultsStage(){
   currentTop = top10.map(d => d.test);
   const prevAnswers = (state.diagnostics && state.diagnostics.answers) || {};
 
+  const DX_PLAY_ICON = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
   let cardsHtml = '';
   top10.forEach((d, i)=>{
     const prev = prevAnswers[d.test] || {};
@@ -389,18 +390,31 @@ function renderResultsStage(){
       </div>
     ` : '';
 
+    // Optional teaching video (video_url in data.diagnostics.js). Same pattern as the exercise cards on routine.html:
+    // with a video the card gets a "View Details" button; without one the card is exactly as before.
+    const videoBtn = d.video_url
+      ? `<button type="button" class="demo-toggle-btn" data-index="${i}" data-url="${esc(d.video_url)}" aria-expanded="false" style="margin-left:auto;">${DX_PLAY_ICON} View Details</button>`
+      : '';
+
     cardsHtml += `
     <div class="test-card" data-test="${esc(d.test)}">
       <div class="head">
-        <div>
-          <div class="name" style="display:flex; align-items:center;">
-            ${i+1}. ${esc(d.test)}
+        <div style="flex:1; min-width:0;">
+          <div class="name" style="display:flex; align-items:center; gap:8px;">
+            <span>${i+1}. ${esc(d.test)}</span>
             ${infoIcon}
+            ${videoBtn}
           </div>
-          <div class="test-desc">${esc(d.note)}.</div>
-          <div style="display:flex; gap:6px; margin-top:6px;">
-            ${sampleChip} ${prepChip}
+          <div id="dx-standard-${i}">
+            <div class="test-desc">${esc(d.note)}.</div>
+            <div style="display:flex; gap:6px; margin-top:6px;">
+              ${sampleChip} ${prepChip}
+            </div>
           </div>
+          <div id="dx-extended-${i}" style="display:none; margin-top:10px; margin-bottom:12px; font-size:13.5px; line-height:1.6; color:var(--ink-soft);">
+            <div>${esc(d.extended_info || d.note)}</div>
+          </div>
+          <div id="dx-video-${i}" class="demo-video-container" style="display:none;"></div>
         </div>
         ${originTag}
       </div>
@@ -530,6 +544,31 @@ function renderResultsStage(){
   updateCounter();
 
   // ---- two tests at a time (all cards stay in the page so answers, counts and saving work as before) ----
+  // Video details: swap the short note for the plain-English explanation and play the video in place (youtube-nocookie).
+  function dxVideoId(u) {
+    const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : '';
+  }
+  document.querySelectorAll('.demo-toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = btn.dataset.index, open = btn.getAttribute('aria-expanded') === 'true';
+      const std = document.getElementById('dx-standard-' + i), ext = document.getElementById('dx-extended-' + i), box = document.getElementById('dx-video-' + i);
+      if (open) {
+        btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = DX_PLAY_ICON + ' View Details';
+        box.style.display = 'none'; box.innerHTML = ''; ext.style.display = 'none'; std.style.display = 'block';
+      } else {
+        const id = dxVideoId(btn.dataset.url);
+        btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = '\u2715 Close Details';
+        std.style.display = 'none'; ext.style.display = 'block';
+        if (id) {
+          box.style.display = 'block';
+          box.innerHTML = '<div class="demo-video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1" title="Video about this test" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
+        }
+        if (typeof KYH_COUNT === 'function') KYH_COUNT('video/test-' + (btn.closest('.test-card').dataset.test || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+      }
+    });
+  });
+
   const cardEls = [...document.querySelectorAll('.test-card')];
   const pageTotal = Math.max(1, Math.ceil(cardEls.length / TESTS_PER_PAGE));
   function showTestPage(n, jump) {
@@ -839,8 +878,8 @@ if(!profile){
   renderRefinePanel();
 }
 </script>
-<script src="shared/data.facts.js?v=20261206-3600f39"></script>
-<script src="shared/facts.js?v=20261206-3600f39"></script>
-<script src="shared/statusbar.js?v=20261206-3600f39"></script>
+<script src="shared/data.facts.js?v=20261206-0bae5f6"></script>
+<script src="shared/facts.js?v=20261206-0bae5f6"></script>
+<script src="shared/statusbar.js?v=20261206-0bae5f6"></script>
 </body>
 </html>

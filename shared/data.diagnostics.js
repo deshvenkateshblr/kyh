@@ -1,3 +1,6 @@
+/* Optional field per test: "video_url": "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+   With it, the test's card on diagnostics.html shows a "View Details" button that opens the plain-English
+   explanation and plays the video in place. Without it the card stays exactly as it is. */
 window.DIAG = [
   {
     "test": "CBC",
