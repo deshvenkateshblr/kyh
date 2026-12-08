@@ -1,0 +1,331 @@
+[
+  {
+    "batch": 1,
+    "count": 10,
+    "merged_file": "batch_01_of_07.md",
+    "files": [
+      {
+        "source": ".github\\workflows\\check-facts.yml",
+        "bytes": 301
+      },
+      {
+        "source": ".vs\\3DHealth\\v18\\DocumentLayout.json",
+        "bytes": 1338
+      },
+      {
+        "source": "3DHealth.sln",
+        "bytes": 1552
+      },
+      {
+        "source": "about.html",
+        "bytes": 7520
+      },
+      {
+        "source": "batch_uploader.py",
+        "bytes": 5144
+      },
+      {
+        "source": "diagnostics.html",
+        "bytes": 45555
+      },
+      {
+        "source": "diet-synthesis.html",
+        "bytes": 1522
+      },
+      {
+        "source": "diet.html",
+        "bytes": 19205
+      },
+      {
+        "source": "index.html",
+        "bytes": 35683
+      },
+      {
+        "source": "kyf_teaser.html",
+        "bytes": 9520
+      }
+    ]
+  },
+  {
+    "batch": 2,
+    "count": 10,
+    "merged_file": "batch_02_of_07.md",
+    "files": [
+      {
+        "source": "labs\\index.html",
+        "bytes": 1323
+      },
+      {
+        "source": "labs\\js\\data.labs.js",
+        "bytes": 39720
+      },
+      {
+        "source": "labs\\js\\labs-binder.js",
+        "bytes": 5905
+      },
+      {
+        "source": "labs\\js\\labs-parse.js",
+        "bytes": 26873
+      },
+      {
+        "source": "labs\\js\\labs.js",
+        "bytes": 66901
+      },
+      {
+        "source": "labs\\labs.css",
+        "bytes": 17451
+      },
+      {
+        "source": "labs\\README.md",
+        "bytes": 1333
+      },
+      {
+        "source": "labs\\tests\\make_sample_labs.py",
+        "bytes": 10183
+      },
+      {
+        "source": "labs\\tests\\test_labs.py",
+        "bytes": 14759
+      },
+      {
+        "source": "labs\\vendor\\fflate-LICENSE.txt",
+        "bytes": 1089
+      }
+    ]
+  },
+  {
+    "batch": 3,
+    "count": 10,
+    "merged_file": "batch_03_of_07.md",
+    "files": [
+      {
+        "source": "labs\\vendor\\fflate.min.js",
+        "bytes": 32665
+      },
+      {
+        "source": "labs\\vendor\\pdf.min.js",
+        "bytes": 320025
+      },
+      {
+        "source": "labs\\vendor\\pdfjs-LICENSE.txt",
+        "bytes": 10351
+      },
+      {
+        "source": "nextsteps.html",
+        "bytes": 14174
+      },
+      {
+        "source": "not-ready.html",
+        "bytes": 12182
+      },
+      {
+        "source": "profile.html",
+        "bytes": 36225
+      },
+      {
+        "source": "README.md",
+        "bytes": 2081
+      },
+      {
+        "source": "requirements.md",
+        "bytes": 328
+      },
+      {
+        "source": "routine-config.html",
+        "bytes": 1644
+      },
+      {
+        "source": "routine-plan.html",
+        "bytes": 1611
+      }
+    ]
+  },
+  {
+    "batch": 4,
+    "count": 10,
+    "merged_file": "batch_04_of_07.md",
+    "files": [
+      {
+        "source": "routine.html",
+        "bytes": 29763
+      },
+      {
+        "source": "shared\\assets\\readme.txt",
+        "bytes": 31
+      },
+      {
+        "source": "shared\\ayushyp_video_data.js",
+        "bytes": 8403
+      },
+      {
+        "source": "shared\\curated_routine_video_data.js",
+        "bytes": 31252
+      },
+      {
+        "source": "shared\\data.activities.js",
+        "bytes": 4426
+      },
+      {
+        "source": "shared\\data.cuisine.js",
+        "bytes": 6753
+      },
+      {
+        "source": "shared\\data.diagnostics.js",
+        "bytes": 55133
+      },
+      {
+        "source": "shared\\data.diet.js",
+        "bytes": 17775
+      },
+      {
+        "source": "shared\\data.exercises.js",
+        "bytes": 78002
+      },
+      {
+        "source": "shared\\data.facts.js",
+        "bytes": 33938
+      }
+    ]
+  },
+  {
+    "batch": 5,
+    "count": 10,
+    "merged_file": "batch_05_of_07.md",
+    "files": [
+      {
+        "source": "shared\\data.routine.js",
+        "bytes": 2
+      },
+      {
+        "source": "shared\\data.screenings.js",
+        "bytes": 5136
+      },
+      {
+        "source": "shared\\data.symptoms.js",
+        "bytes": 3284
+      },
+      {
+        "source": "shared\\data.videos.nbs.js",
+        "bytes": 47181
+      },
+      {
+        "source": "shared\\data.videos.sb.js",
+        "bytes": 270912
+      },
+      {
+        "source": "shared\\data.videotopics.js",
+        "bytes": 27690
+      },
+      {
+        "source": "shared\\diet-targets.js",
+        "bytes": 14723
+      },
+      {
+        "source": "shared\\doctorbrief.js",
+        "bytes": 28642
+      },
+      {
+        "source": "shared\\drsk_video_data.js",
+        "bytes": 227049
+      },
+      {
+        "source": "shared\\facts.js",
+        "bytes": 6496
+      }
+    ]
+  },
+  {
+    "batch": 6,
+    "count": 10,
+    "merged_file": "batch_06_of_07.md",
+    "files": [
+      {
+        "source": "shared\\icons.js",
+        "bytes": 2533
+      },
+      {
+        "source": "shared\\insights.js",
+        "bytes": 73191
+      },
+      {
+        "source": "shared\\movement-plan.js",
+        "bytes": 17255
+      },
+      {
+        "source": "shared\\screenings.js",
+        "bytes": 4504
+      },
+      {
+        "source": "shared\\statusbar.js",
+        "bytes": 4181
+      },
+      {
+        "source": "shared\\styles.css",
+        "bytes": 44938
+      },
+      {
+        "source": "shared\\summary-page.js",
+        "bytes": 27098
+      },
+      {
+        "source": "shared\\utils.js",
+        "bytes": 38983
+      },
+      {
+        "source": "shared\\vault.js",
+        "bytes": 8896
+      },
+      {
+        "source": "shared\\videomatch.js",
+        "bytes": 3869
+      }
+    ]
+  },
+  {
+    "batch": 7,
+    "count": 10,
+    "merged_file": "batch_07_of_07.md",
+    "files": [
+      {
+        "source": "SITEMAP.md",
+        "bytes": 12367
+      },
+      {
+        "source": "sitemap.xml",
+        "bytes": 378
+      },
+      {
+        "source": "summary.html",
+        "bytes": 23927
+      },
+      {
+        "source": "symptoms.html",
+        "bytes": 11421
+      },
+      {
+        "source": "tools\\build_video_topics.js",
+        "bytes": 4911
+      },
+      {
+        "source": "tools\\check_facts.py",
+        "bytes": 3782
+      },
+      {
+        "source": "tools\\flow_test.py",
+        "bytes": 73688
+      },
+      {
+        "source": "tools\\stamp.py",
+        "bytes": 11310
+      },
+      {
+        "source": "tools\\video_topic_rules.js",
+        "bytes": 14189
+      },
+      {
+        "source": "tools\\video_topics_audit.csv",
+        "bytes": 327564
+      }
+    ]
+  }
+]
