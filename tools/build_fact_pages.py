@@ -8,15 +8,18 @@ X or WhatsApp shows that fact and brings the reader to a page that leads into KY
 Run after editing shared/data.facts.js:  python3 tools/build_fact_pages.py
 Outputs f/<id>.html and f/<id>.png (1200x630). Safe to re-run; removes pages of facts no longer ready.
 """
-import os, json, subprocess, html, glob, re
-from playwright.sync_api import sync_playwright
+import os, json, subprocess, html, glob, re, tempfile
+try:
+    from playwright.sync_api import sync_playwright
+except ModuleNotFoundError:
+    sync_playwright = None
 
 BASE = 'https://vividnova.com/kyh/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'f')
 os.makedirs(OUT, exist_ok=True)
 
-js = "global.window=global;require('%s/shared/data.facts.js');console.log(JSON.stringify(FACTS))" % ROOT
+js = "global.window=global;require(%s);console.log(JSON.stringify(FACTS))" % json.dumps(os.path.join(ROOT, 'shared', 'data.facts.js'))
 facts = [f for f in json.loads(subprocess.check_output(['node', '-e', js])) if f.get('status') == 'ready']
 ids = [f['id'] for f in facts]
 assert len(ids) == len(set(ids)), 'fact ids must be unique: ' + str([i for i in ids if ids.count(i) > 1])
@@ -78,14 +81,64 @@ h1{{font-size:32px;line-height:1.15;margin:0 0 14px}}p{{margin:0 0 14px}}.cav{{f
 </main></body></html>"""
 
 keep = set()
-with sync_playwright() as p:
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 630})
+if sync_playwright is not None:
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={'width': 1200, 'height': 630})
+        for f in facts:
+            keep.update([f['id'] + '.html', f['id'] + '.png'])
+            open(os.path.join(OUT, f['id'] + '.html'), 'w', encoding='utf-8').write(page_html(f))
+            pg.set_content(image_html(f)); pg.wait_for_timeout(120)
+            pg.screenshot(path=os.path.join(OUT, f['id'] + '.png'))
+        b.close()
+else:
+    from PIL import Image, ImageDraw, ImageFont
+    def font(name, size):
+        for p in (os.path.join(r'C:\Windows\Fonts', name), '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'):
+            if os.path.exists(p): return ImageFont.truetype(p, size)
+        return ImageFont.load_default()
+    def wrap_text(draw, text, fnt, max_w):
+        lines, cur = [], ''
+        for word in text.split():
+            cand = (cur + ' ' + word).strip()
+            if draw.textbbox((0, 0), cand, font=fnt)[2] <= max_w:
+                cur = cand
+            else:
+                if cur: lines.append(cur)
+                cur = word
+        if cur: lines.append(cur)
+        return lines
+    logo_img = Image.open(os.path.join(ROOT, 'shared/assets/kyh_logo_final.png')).convert('RGBA')
+    lh = 84
+    logo_img = logo_img.resize((int(logo_img.width * lh / logo_img.height), lh), Image.LANCZOS)
+    f_kick = font('arialbd.ttf', 28)
+    f_src = font('arial.ttf', 30)
+    f_src_b = font('arialbd.ttf', 30)
     for f in facts:
         keep.update([f['id'] + '.html', f['id'] + '.png'])
         open(os.path.join(OUT, f['id'] + '.html'), 'w', encoding='utf-8').write(page_html(f))
-        pg.set_content(image_html(f)); pg.wait_for_timeout(120)
-        pg.screenshot(path=os.path.join(OUT, f['id'] + '.png'))
-    b.close()
+        im = Image.new('RGB', (1200, 630), '#eef0ea')
+        d = ImageDraw.Draw(im)
+        d.rectangle([0, 612, 1200, 630], fill='#1b7164')
+        d.text((80, 64), KICK.get(f['kind'], 'Did you know?').upper(), font=f_kick, fill='#1b7164')
+        hsize = 68 if len(f['headline']) <= 55 else 56
+        csize = 32 if len(f['claim']) <= 150 else (28 if len(f['claim']) <= 200 else (25 if len(f['claim']) <= 250 else 22))
+        f_head = font('georgiab.ttf', hsize)
+        f_claim = font('arial.ttf', csize)
+        y = 126
+        for line in wrap_text(d, f['headline'], f_head, 1040):
+            d.text((80, y), line, font=f_head, fill='#182620')
+            y += int(hsize * 1.14)
+        y += 22
+        for line in wrap_text(d, f['claim'], f_claim, 1040):
+            d.text((80, y), line, font=f_claim, fill='#3d4a44')
+            y += int(csize * 1.4)
+        prefix = 'Source: '
+        d.text((80, 496), prefix, font=f_src, fill='#3d4a44')
+        pw = d.textbbox((0, 0), prefix, font=f_src)[2]
+        d.text((80 + pw, 496), f['source']['org'], font=f_src_b, fill='#182620')
+        d.text((80, 534), 'KYH \u00b7 Know Your Health', font=f_src, fill='#3d4a44')
+        im.paste(logo_img, (1200 - 70 - logo_img.width, 630 - 48 - lh), logo_img)
+        im.save(os.path.join(OUT, f['id'] + '.png'), 'PNG')
 for path in glob.glob(OUT + '/*'):
     if os.path.basename(path) not in keep: os.remove(path)
 print('built', len(facts), 'fact pages')
