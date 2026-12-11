@@ -35,7 +35,7 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
   var ACS_DIET = { org: 'American Cancer Society', title: 'Guideline for Diet and Physical Activity for Cancer Prevention', url: 'https://www.cancer.org/healthy/eat-healthy-get-active/acs-guidelines-nutrition-physical-activity-cancer-prevention.html', pageDate: 'No date on the page; record our own review date' };
   var ICMR = 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf';
   function hook(text, cta) { return { text: text, cta: cta, target: 'profile.html' }; }
-  var T = '2026-11-22', T2 = '2026-12-02', T3 = '2026-12-03', T4 = '2026-12-08';
+  var T = '2026-11-22', T2 = '2026-12-02', T3 = '2026-12-03', T4 = '2026-12-08', T5 = '2026-12-11';
 
   window.FACTS = [
     /* ---- tests: body wonder & lab clarity ---- */
@@ -229,6 +229,65 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       quote: 'Only use the bedroom for sleep and intimacy.',
       quote2: 'Keep electronic devices and anything work-related in another room.',
       source: { org: 'Harvard Health', title: 'Sleep hygiene: Simple practices for better rest', url: 'https://www.health.harvard.edu/staying-healthy/sleep-hygiene-simple-practices-for-better-rest', pageDate: 'January 31, 2025' },
-      hook: hook('See how your daily routine supports sleep.', 'Start my routine'), status: 'ready', checked: T4 }
+      hook: hook('See how your daily routine supports sleep.', 'Start my routine'), status: 'ready', checked: T4 },
+
+    /* ---- added 2026-12-11: Indian-context diet, hydration, wind-down & early checks ---- */
+    { id: 'cc-ultra-processed-over-oils', area: 'diet', kind: 'myth', headline: 'Worried about cooking oils? Look at packaged foods first',
+      post: '🍳 Instead of obsessing over banishing seed oils, your first step is cutting back on ultra-processed foods—where most refined oils actually hide (Cleveland Clinic).',
+      claim: 'Cleveland Clinic dietitian Julia Zumpano notes that instead of focusing on banishing seed oils, your first step should be cutting out ultra-processed foods as much as you can, since most restaurant and packaged foods rely on refined oils.',
+      quote: 'your first step should be trying to cut out ultra-processed foods as much as you can',
+      source: { org: 'Cleveland Clinic', title: 'Are Seed Oils Bad for You?', url: 'https://health.clevelandclinic.org/seed-oils-are-they-actually-toxic', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('Check how your daily meals line up.', 'Start my check'), status: 'ready', checked: T5 },
+    { id: 'harvard-tofu-heart', area: 'diet', kind: 'fact', headline: 'Tofu and soy foods may lower heart disease risk',
+      post: '🫘 Eating at least one weekly serving of tofu or other soy isoflavone foods was linked to an 18% lower risk of heart and blood vessel disease—an easy plant protein swap (Harvard Health).',
+      claim: 'Harvard Health highlights a study finding that people who ate at least one weekly serving of tofu or other foods with soy isoflavones had an 18% lower risk of developing heart and blood vessel disease than those who ate them less than once a month.',
+      quote: 'had an 18% lower risk of developing heart and blood vessel disease',
+      source: { org: 'Harvard Health', title: 'Tofu may help your heart', url: 'https://www.health.harvard.edu/heart-health/tofu-may-help-your-heart', pageDate: 'April 14, 2023' },
+      hook: hook('Build a plate that supports your heart.', 'Start my check'), status: 'ready', checked: T5 },
+    { id: 'icmr-whole-fruit-over-juice', area: 'diet', kind: 'fact', headline: 'Whole fruit and sabzi beat juices every time',
+      post: '🥭 ICMR-NIN’s My Plate recommends ~400 g of vegetables and 100 g of whole fruit daily—choosing whole produce over juices and ultra-processed snacks boosts diet quality (ICMR-NIN).',
+      claim: 'ICMR-NIN’s My Plate for the Day pairs about 400 g of vegetables and greens with 100 g of whole fruit daily—favoring whole fruits and everyday sabzis over juices and ultra-processed snacks.',
+      quote: 'My Plate for the Day',
+      source: { org: 'ICMR-NIN', title: 'My Plate for the Day (2024)', url: 'https://www.nin.res.in/downloads/My_Plate_for_the_day_J24.pdf', pageDate: '2024' },
+      caveat: 'PDF: the weekly checker skips PDFs, so check by hand.',
+      hook: hook('Check how your own plate compares.', 'Start my check'), status: 'ready', checked: T5 },
+    { id: 'icmr-sugar-visible-fats', area: 'diet', kind: 'fact', headline: 'Balancing sweets and cooking oil on an Indian plate',
+      post: '🍯 ICMR-NIN My Plate sets ~27 g/day for visible fats and oils, and suggests trimming cereal portions if you include sweets or extra sugar so daily calories stay balanced (ICMR-NIN).',
+      claim: 'ICMR-NIN’s My Plate for the Day allocates about 27 g of fats and oils for a 2,000 kcal day, and notes that added sugars should be limited while balancing cereal portions.',
+      quote: 'My Plate for the Day',
+      source: { org: 'ICMR-NIN', title: 'My Plate for the Day (2024)', url: 'https://www.nin.res.in/downloads/My_Plate_for_the_day_J24.pdf', pageDate: '2024' },
+      caveat: 'PDF: the weekly checker skips PDFs, so check by hand.',
+      hook: hook('See how your daily portions add up.', 'Start my check'), status: 'ready', checked: T5 },
+    { id: 'mayo-water-hydration', area: 'routine', kind: 'fact', headline: 'Hot or humid day? Don’t wait for thirst to hydrate',
+      post: '💧 Hot, humid weather and exercise raise your fluid needs. You’re likely well hydrated if you rarely feel thirsty and your urine is colorless or light yellow (Mayo Clinic).',
+      claim: 'Mayo Clinic notes that hot or humid weather and exercise increase how much fluid you need—and you are likely drinking enough if you rarely feel thirsty and your urine is colorless or light yellow.',
+      quote: 'Water: How much should you drink every day',
+      source: { org: 'Mayo Clinic', title: 'Water: How much should you drink every day?', url: 'https://www.mayoclinic.org/healthy-lifestyle/nutrition-and-healthy-eating/in-depth/water/art-20044256', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See how your daily habits add up.', 'Start my routine'), status: 'ready', checked: T5 },
+    { id: 'cc-insomnia-wind-down', area: 'routine', kind: 'fact', headline: 'Start a screen-free wind-down an hour before bed',
+      post: '📵 Better sleep starts an hour before bed: dim the lights, keep phones and TVs in another room, and switch to calm activities like reading or gentle stretching (Cleveland Clinic).',
+      claim: 'Cleveland Clinic recommends starting a wind-down routine an hour before bed—keeping lights dim, turning off screens, and keeping phones and laptops in another room.',
+      quote: 'Keep the lights dim and screens off, and use that time for calm activities.',
+      quote2: 'Turning off the TV and keeping your phone and laptop in another room',
+      source: { org: 'Cleveland Clinic', title: '8 Home Remedies for Insomnia', url: 'https://health.clevelandclinic.org/natural-remedies-for-insomnia', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See how your evening routine supports sleep.', 'Start my routine'), status: 'ready', checked: T5 },
+    { id: 'aha-women-heart-symptoms', area: 'tests', kind: 'fact', headline: 'Heart symptoms in women don’t always feel like chest pain',
+      post: '🫀 Women can have subtler heart warning signs—like unusual fatigue, shortness of breath, nausea, or upper-body discomfort. Listen to your body and get checked early (AHA).',
+      claim: 'The American Heart Association notes that while chest pain is common, women often experience subtler heart symptoms such as unusual fatigue, shortness of breath, indigestion or stomach discomfort, and dizziness.',
+      quote: 'Heart Disease in Women',
+      source: { org: 'American Heart Association', title: 'Heart Disease in Women', url: 'https://www.heart.org/en/health-topics/consumer-healthcare/what-is-cardiovascular-disease/heart-disease-in-women', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which heart checks belong on your list.', 'Get my starter list'), status: 'ready', checked: T5 },
+    { id: 'aha-high-blood-pressure', area: 'tests', kind: 'fact', headline: 'High blood pressure rarely has symptoms—know your numbers',
+      post: '🩺 High blood pressure often has no obvious symptoms, yet quietly strains your heart and arteries. Regular BP checks are the simplest way to catch it early (AHA).',
+      claim: 'The American Heart Association emphasizes checking your blood pressure regularly—knowing your numbers helps catch high blood pressure early before it causes silent damage.',
+      quote: 'High Blood Pressure',
+      source: { org: 'American Heart Association', title: 'High Blood Pressure', url: 'https://www.heart.org/en/health-topics/high-blood-pressure', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which checks belong on your list.', 'Get my starter list'), status: 'ready', checked: T5 },
+    { id: 'nhlbi-sleep-apnea', area: 'tests', kind: 'fact', headline: 'Loud snoring or daytime fatigue? Ask about sleep apnea',
+      post: '😮‍💨 Snoring, gasping for air during sleep, or excessive daytime sleepiness could point to sleep apnea—a treatable condition worth discussing with your doctor (NIH NHLBI).',
+      claim: 'NIH NHLBI advises talking to your healthcare provider about sleep apnea if someone notices you snore or gasp for air during sleep, or if you have excessive daytime sleepiness.',
+      quote: 'talk to your healthcare provider. You may also want to ask your provider about sleep apnea if you experience other symptoms of poor sleep quality, such as excessive daytime sleepiness.',
+      source: { org: 'NIH NHLBI', title: 'Sleep Apnea: What Is Sleep Apnea?', url: 'https://www.nhlbi.nih.gov/health/sleep-apnea', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which tests and checks fit your profile.', 'Get my starter list'), status: 'ready', checked: T5 }
   ];
 })();
