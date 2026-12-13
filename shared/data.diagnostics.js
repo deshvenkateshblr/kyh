@@ -480,7 +480,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Blood draw (Multiple)",
     "prep": "Fasting (8-12 hours), then drink a glucose liquid",
-    "extended_info": "A bit more involved than a regular blood sugar check. You drink a sweet liquid, and we draw your blood a few times over a couple of hours to see exactly how well your body clears the sugar."
+    "extended_info": "A bit more involved than a regular blood sugar check. You drink a sweet liquid, and we draw your blood a few times over a couple of hours to see exactly how well your body clears the sugar.",
+    "video_url": "https://www.youtube.com/watch?v=OYOhaTYJBFc"
   },
   {
     "test": "Insulin",
@@ -500,7 +501,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Blood draw",
     "prep": "Fasting (8-12 hours)",
-    "extended_info": "Checking insulin tells us how hard your pancreas is working to keep your blood sugar normal. If it's working overtime to push sugar into your cells, it's an early clue for insulin resistance."
+    "extended_info": "Checking insulin tells us how hard your pancreas is working to keep your blood sugar normal. If it's working overtime to push sugar into your cells, it's an early clue for insulin resistance.",
+    "video_url": "https://www.youtube.com/watch?v=OYOhaTYJBFc"
   },
   {
     "test": "C-Peptide",
