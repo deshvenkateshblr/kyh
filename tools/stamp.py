@@ -2,7 +2,7 @@
 """Stamp a build id on every local asset URL and keep share/SEO tags in every page head.
 
 Run before each deploy:  python3 tools/stamp.py [BUILD_ID]
-BUILD_ID defaults to today's date plus the short git hash.
+BUILD_ID defaults to today's date plus a short fingerprint of the files in shared/ (so any change to a script gives a new address).
 Idempotent: safe to run repeatedly.
 
 Per page this sets the <title>, meta description, robots rule, canonical link (indexable pages),
@@ -69,10 +69,15 @@ PAGES = {
 def build_id():
     if len(sys.argv) > 1:
         return sys.argv[1]
-    try:
-        h = subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD'], text=True).strip()
-    except Exception:
-        h = 'local'
+    # A fingerprint of the scripts and styles themselves, not of the last commit: a fix made the same day, before it is
+    # committed, must still change the address, or phones keep running the old file.
+    import hashlib
+    m = hashlib.sha1()
+    for f in sorted(glob.glob('shared/**/*.js', recursive=True) + glob.glob('shared/**/*.css', recursive=True)):
+        if f.endswith('statusbar.js'):
+            continue   # carries the build id itself
+        m.update(f.encode()); m.update(open(f, 'rb').read())
+    h = m.hexdigest()[:7]
     return datetime.date.today().strftime('%Y%m%d') + '-' + h
 
 BUILD = build_id()
