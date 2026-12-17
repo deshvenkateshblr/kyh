@@ -143,7 +143,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "Fasting (8-12 hours) recommended",
-    "extended_info": "A great all-in-one snapshot of your body's engine. It checks your blood sugar, your hydration (electrolytes), and makes sure your kidneys are filtering waste properly."
+    "extended_info": "A great all-in-one snapshot of your body's engine. It checks your blood sugar, your hydration (electrolytes), and makes sure your kidneys are filtering waste properly.",
+    "video_url": "https://www.youtube.com/watch?v=-22hDbSvOnU"
   },
   {
     "test": "Iron Studies",
@@ -208,7 +209,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "Checks your body's internal spark plugs—like sodium and potassium. If you've been having muscle cramps, feeling dizzy, or are just super dehydrated, this tells us what needs topping up."
+    "extended_info": "Checks your body's internal spark plugs—like sodium and potassium. If you've been having muscle cramps, feeling dizzy, or are just super dehydrated, this tells us what needs topping up.",
+    "video_url": "https://www.youtube.com/watch?v=-22hDbSvOnU"
   },
   {
     "test": "Calcium Test",
@@ -408,7 +410,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw (sometimes with urine)",
     "prep": "Fasting (8-12 hours) recommended",
-    "extended_info": "Your kidneys are your body's natural water filters. This panel checks if they are smoothly clearing out waste products or if they're starting to get a little clogged up."
+    "extended_info": "Your kidneys are your body's natural water filters. This panel checks if they are smoothly clearing out waste products or if they're starting to get a little clogged up.",
+    "video_url": "https://www.youtube.com/watch?v=-22hDbSvOnU"
   },
   {
     "test": "Fasting Glucose",
