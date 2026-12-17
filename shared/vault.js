@@ -114,7 +114,9 @@
     var inp = document.getElementById('kyh-vault-file');
     if (!inp) {
       inp = document.createElement('input');
-      inp.type = 'file'; inp.id = 'kyh-vault-file'; inp.hidden = true;   // no accept filter: iOS greys out unknown extensions
+      inp.type = 'file'; inp.id = 'kyh-vault-file'; inp.hidden = true;
+      // Computers show only .kyh files. Phones get no filter: iPhone greys out files with an unknown extension, which would make the saved file impossible to pick.
+      if (!isPhone() && !isApple()) inp.accept = '.kyh';
       inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; if (f) openFile(f); inp.value = ''; });
       document.body.appendChild(inp);
     }

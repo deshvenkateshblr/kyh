@@ -684,6 +684,7 @@ def save_and_open(browser, base):
     import json
     doc = json.loads(path.read_text())
     check(doc['fileType'] == 'kyh-vault' and doc['data']['state']['profile']['age'] == 45, 'file: envelope holds the answers')
+    check(page.evaluate("() => { window.KYHVault.pick(); return document.getElementById('kyh-vault-file').accept; }") == '.kyh', 'open: on a computer the file picker shows only .kyh files')
     # iPhone: Save hands the file to the share sheet (Save to Files); a cancelled sheet is a gentle note, a failed sheet falls back to a download
     ip = ctx.new_page()
     ip.add_init_script("Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__sf = null; navigator.canShare = () => true; navigator.share = d => { window.__sf = d; return Promise.resolve(); };")
