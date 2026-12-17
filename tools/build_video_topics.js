@@ -32,11 +32,12 @@ function analyse(v) {
     if (has('title')) level = 'high';
     else if (has('tradition')) level = 'medium-tradition';
     else if (has('tag')) {
-    // Many channels stuff tags for search, so a lone tag is weak evidence. Accept: 3+ agreeing tags, or
-    // 2+ for ordinary topics, or 1 tag that names the topic itself (e.g. "stretching exercises for back pain").
+    // Many channels stuff tags for search, so a lone tag is weak evidence.
     const n = has('tag')[2], names = has('tag')[1].toLowerCase().includes(topic.toLowerCase());
     const spammy = SPAM_PRONE.has(topic);
-    if (n >= 3 || (!spammy && (n >= 2 || names))) level = 'medium';
+    // Tightened (Dec 2026): a single tag, even one that names the topic, is no longer enough; it let in matches such as a
+    // memory video under Depression. Needs 4+ agreeing tags, or 3+ for ordinary topics, or 2+ when one of them names the topic.
+    if (n >= 4 || (!spammy && n >= 3) || (!spammy && n >= 2 && names)) level = 'medium';
   }
     out[topic] = { level, ev };
   }
