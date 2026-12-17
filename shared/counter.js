@@ -8,7 +8,7 @@
    To switch it on: create a free site at goatcounter.com, then put its code between the quotes below, e.g. 'kyh' for kyh.goatcounter.com.
    Add vividnova.com under Settings > Sites > "Domain"; the dashboard is at https://<code>.goatcounter.com. */
 (function () {
-  var CODE = '';
+  var CODE = 'vividnova';
   CODE = window.KYH_COUNTER_CODE || CODE;                 /* the tests set this; real visitors never do */
   window.KYH_COUNT = function () {};                       /* safe no-op until the counter is on */
   if (!CODE) return;

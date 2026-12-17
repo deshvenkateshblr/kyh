@@ -741,7 +741,7 @@ def visit_counter(browser, base):
         if actions: actions(pg); pg.wait_for_timeout(400)
         ctx.close(); return hits
     ON = "window.KYH_COUNTER_CODE = 'testsite'; window.KYH_COUNTER_ANYHOST = true;"
-    check(run('', 'index.html') == [], 'counter: sends nothing until a site code is set')
+    check(run('', 'index.html') == [], 'counter: sends nothing when not on the live site (local or test copies)')
     h = run(ON, 'diagnostics.html#d=SECRETANSWERS?x=1')
     check(len(h) == 1 and 'p=%2Fdiagnostics.html' in h[0] and 'SECRET' not in h[0] and 'x%3D1' not in h[0] and h[0].startswith('https://testsite.goatcounter.com/count'), 'counter: one page view, the page name only (nothing after # or ?)', str(h)[:200])
     check(run(ON + "Object.defineProperty(navigator, 'doNotTrack', { get: () => '1' });", 'index.html') == [], 'counter: silent when the browser says Do Not Track')
