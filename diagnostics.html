@@ -393,22 +393,25 @@ function renderResultsStage(){
     // Optional teaching video (video_url in data.diagnostics.js). Same pattern as the exercise cards on routine.html:
     // with a video the card gets a "View Details" button; without one the card is exactly as before.
     const videoBtn = d.video_url
-      ? `<button type="button" class="demo-toggle-btn" data-index="${i}" data-url="${esc(d.video_url)}" aria-expanded="false" style="white-space:nowrap;">${DX_PLAY_ICON} View Details</button>`
+      ? `<button type="button" class="demo-toggle-btn" data-index="${i}" data-url="${esc(d.video_url)}" aria-expanded="false">${DX_PLAY_ICON} View Details</button>`
       : '';
 
     cardsHtml += `
     <div class="test-card" data-test="${esc(d.test)}">
       <div class="head">
         <div style="flex:1; min-width:0;">
-          <div class="name" style="display:flex; align-items:center; gap:8px;">
-            <span>${i+1}. ${esc(d.test)}</span>
-            ${infoIcon}
+          <!-- Title row: same layout as the exercise cards. The button sits at the right of the title. -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div class="name" style="display:flex; align-items:center; gap:8px;">
+              <span>${i+1}. ${esc(d.test)}</span>
+              ${infoIcon}
+            </div>
+            ${videoBtn}
           </div>
-          ${videoBtn ? `<div style="margin-top:8px;">${videoBtn}</div>` : ''}
           <div id="dx-standard-${i}">
             <div class="test-desc">${esc(d.note)}.</div>
-            <div style="display:flex; gap:6px; margin-top:6px;">
-              ${sampleChip} ${prepChip}
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+              ${originTag} ${sampleChip} ${prepChip}
             </div>
           </div>
           <div id="dx-extended-${i}" style="display:none; margin-top:10px; margin-bottom:12px; font-size:13.5px; line-height:1.6; color:var(--ink-soft);">
@@ -416,7 +419,6 @@ function renderResultsStage(){
           </div>
           <div id="dx-video-${i}" class="demo-video-container" style="display:none;"></div>
         </div>
-        <div id="dx-origin-${i}">${originTag}</div>
       </div>
       <div class="answers">
         <span class="intake-label" style="margin:0;">What would you like to do?</span>
@@ -552,14 +554,14 @@ function renderResultsStage(){
   document.querySelectorAll('.demo-toggle-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const i = btn.dataset.index, open = btn.getAttribute('aria-expanded') === 'true';
-      const og = document.getElementById('dx-origin-' + i), std = document.getElementById('dx-standard-' + i), ext = document.getElementById('dx-extended-' + i), box = document.getElementById('dx-video-' + i);
+      const std = document.getElementById('dx-standard-' + i), ext = document.getElementById('dx-extended-' + i), box = document.getElementById('dx-video-' + i);
       if (open) {
         btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = DX_PLAY_ICON + ' View Details';
-        box.style.display = 'none'; box.innerHTML = ''; ext.style.display = 'none'; std.style.display = 'block'; og.style.display = '';
+        box.style.display = 'none'; box.innerHTML = ''; ext.style.display = 'none'; std.style.display = 'block';
       } else {
         const id = dxVideoId(btn.dataset.url);
         btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = '\u2715 Close Details';
-        std.style.display = 'none'; ext.style.display = 'block'; og.style.display = 'none'; // full width for the player, as on the exercise cards
+        std.style.display = 'none'; ext.style.display = 'block';
         if (id) {
           box.style.display = 'block';
           box.innerHTML = '<div class="demo-video-wrapper"><iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0" title="Video about this test" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>';
