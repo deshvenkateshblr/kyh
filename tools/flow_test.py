@@ -684,6 +684,18 @@ def save_and_open(browser, base):
     import json
     doc = json.loads(path.read_text())
     check(doc['fileType'] == 'kyh-vault' and doc['data']['state']['profile']['age'] == 45, 'file: envelope holds the answers')
+    # iPhone: Save hands the file to the share sheet (Save to Files); a cancelled sheet is a gentle note, a failed sheet falls back to a download
+    ip = ctx.new_page()
+    ip.add_init_script("Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__sf = null; navigator.canShare = () => true; navigator.share = d => { window.__sf = d; return Promise.resolve(); };")
+    inject(ip, base, state, 'summary.html')
+    ip.locator('.kyh-vault [data-kyh=save]').click(); ip.wait_for_timeout(400)
+    got = ip.evaluate("() => window.__sf ? { n: window.__sf.files[0].name, s: window.__sf.files[0].size, c: window.__sf.files.length } : null")
+    check(bool(got) and got['n'].startswith('kyh-') and got['n'].endswith('.kyh') and got['c'] == 1 and got['s'] > 50, 'iPhone: Save offers the .kyh file to the share sheet', str(got))
+    check('Saved as' in ip.inner_text('#kyh-vault-note'), 'iPhone: a note confirms after the share sheet')
+    ip.evaluate("() => { navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })); }")
+    ip.locator('.kyh-vault [data-kyh=save]').click(); ip.wait_for_timeout(400)
+    check('Save to Files' in ip.inner_text('#kyh-vault-note'), 'iPhone: cancelling the share sheet says how to save, no error')
+    ip.close()
     # a fresh browser (tab closed, other device): open brings everything back
     page2 = ctx.new_page(); page2.goto(base + 'index.html'); page2.evaluate("() => sessionStorage.clear()")
     page2.goto(base + 'profile.html'); page2.wait_for_timeout(400)

@@ -35,16 +35,40 @@
     return { app: 'Know Your Health', fileType: FILE_TYPE, version: '1.0.0', savedAt: new Date().toISOString(), data: { state: state || {}, briefHistory: history || null } };
   }
 
+  var isApple = function () { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
+
+  function download(blob, name) {
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    // iPhone and iPad fetch the file only after the download starts, so the link must stay alive for a while (revoking it early shows "Failed").
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10 * 60 * 1000);
+  }
+
   function save() {
     if (!hasAnswers(currentState())) { note('Nothing to save yet. Fill in a step first, then save.', true); return null; }
     try { if (window.KYH_COUNT) window.KYH_COUNT('file/save'); } catch (e) {}
     var payload = buildFile();
     var name = 'kyh-' + new Date().toISOString().slice(0, 10) + EXT;
-    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: isPhone() ? 'application/octet-stream' : 'application/json' });   // generic type: iOS keeps the .kyh name
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    note('✓ Saved as <strong>' + esc(name) + '</strong>' + (isPhone() ? ', in Downloads' : '') + '. It holds your health answers, so keep it private.', true);
+    var text = JSON.stringify(payload, null, 2);
+    var keep = ' It holds your health answers, so keep it private.';
+    // iPhone and iPad: the share sheet's "Save to Files" is the dependable way to keep a file there.
+    if (isApple() && navigator.share && typeof File === 'function') {
+      try {
+        var file = new File([text], name, { type: 'application/octet-stream' });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: name }).then(function () {
+            note('\u2713 Saved as <strong>' + esc(name) + '</strong>.' + keep, true);
+          }, function (e) {
+            if (e && e.name === 'AbortError') { note('Not saved. Tap Save again and choose <strong>Save to Files</strong>.', true); return; }
+            download(new Blob([text], { type: 'application/octet-stream' }), name);
+            note('\u2713 Saved as <strong>' + esc(name) + '</strong>, in Downloads.' + keep, true);
+          });
+          return name;
+        }
+      } catch (e) { /* fall through to a normal download */ }
+    }
+    download(new Blob([text], { type: isPhone() ? 'application/octet-stream' : 'application/json' }), name);   // generic type on phones keeps the .kyh name
+    note('\u2713 Saved as <strong>' + esc(name) + '</strong>' + (isPhone() ? ', in Downloads' : '') + '.' + keep, true);
     return name;
   }
 
