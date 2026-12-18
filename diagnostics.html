@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="See the lab tests most relevant to your age, sex and symptoms, note when you last had each one, and take the list to your doctor.">
 <title>Tests matched to you — KYH</title>
-<link rel="stylesheet" href="shared/styles.css?v=20261218-10beea6">
+<link rel="stylesheet" href="shared/styles.css?v=20261218-047db47">
 <style>
 .refine-panel .refine-step { border-top:1px solid var(--line); padding:16px 0 4px; margin-top:16px; }
 .refine-panel .refine-step:first-child { border-top:0; margin-top:0; padding-top:0; }
@@ -17,7 +17,7 @@
 </style>
 <!-- share:start -->
 <meta name="robots" content="noindex, follow">
-<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261218-10beea6">
+<link rel="icon" href="shared/assets/kyh_logo_final.png?v=20261218-047db47">
 <meta name="theme-color" content="#1f7a6d">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_IN">
@@ -25,7 +25,7 @@
 <meta property="og:title" content="Tests matched to you — KYH">
 <meta property="og:description" content="See the lab tests most relevant to your age, sex and symptoms, note when you last had each one, and take the list to your doctor.">
 <meta property="og:url" content="https://vividnova.com/kyh/diagnostics.html">
-<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261218-10beea6">
+<meta property="og:image" content="https://vividnova.com/kyh/shared/assets/og-image.png?v=20261218-047db47">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="KYH — Know Your Health">
@@ -43,12 +43,13 @@
 
 <footer id="app-footer"></footer>
 
-<script src="shared/counter.js?v=20261218-10beea6"></script>
+<script src="shared/counter.js?v=20261218-047db47"></script>
 
-<script src="shared/data.diagnostics.js?v=20261218-10beea6"></script>
-<script src="shared/utils.js?v=20261218-10beea6"></script>
-<script src="shared/data.symptoms.js?v=20261218-10beea6"></script>
-<script src="shared/vault.js?v=20261218-10beea6"></script>
+<script src="shared/data.diagnostics.js?v=20261218-047db47"></script>
+<script src="shared/utils.js?v=20261218-047db47"></script>
+<script src="shared/kylt-import.js?v=20261218-047db47"></script>
+<script src="shared/data.symptoms.js?v=20261218-047db47"></script>
+<script src="shared/vault.js?v=20261218-047db47"></script>
 <script>
 const state = loadState();
 renderHeader('diagnostics', 'KYH-Diagnostics');
@@ -353,6 +354,7 @@ function renderResultsStage(){
   const top10 = buildRecommendations(matches, cats, symptoms, profile);
   currentTop = top10.map(d => d.test);
   const prevAnswers = (state.diagnostics && state.diagnostics.answers) || {};
+  const labByTest = {}; ((state.labs && state.labs.tests) || []).forEach(t => { labByTest[t.test] = t; });
 
   const DX_PLAY_ICON = '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
   let cardsHtml = '';
@@ -410,6 +412,7 @@ function renderResultsStage(){
           </div>
           <div id="dx-standard-${i}">
             <div class="test-desc">${esc(d.note)}.</div>
+            ${labByTest[d.test] ? `<div class="lab-from">${esc(KyltImport.cardLine(labByTest[d.test]))}</div>` : ''}
             <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
               ${originTag} ${sampleChip} ${prepChip}
             </div>
@@ -477,7 +480,9 @@ function renderResultsStage(){
   <div class="section-head">
     <h2>${top10.length < 10 ? "Your matched tests" : "Your top 10 tests"}</h2>
   </div>
-  <p class="lede">${symptomLine}</p>`;
+  <p class="lede">${symptomLine}</p>
+  <p class="kylt-bridge"><button type="button" class="btn secondary" id="kylt-open">Bring in my lab results</button> <span class="kli-fine">Have lab reports read in KYLT? Add its summary file and the tests you already had are filled in for you.</span></p>`;
+  document.getElementById('kylt-open').onclick = () => KyltImport.open({ state, diag: DIAG, save: persistState, done: () => location.reload() });
   document.getElementById('res-list').innerHTML = `
   <div class="tp-bar">
     <div id="tp-pills" class="tp-pills" aria-label="Jump to a test"></div>
@@ -885,8 +890,8 @@ if(!profile){
   renderRefinePanel();
 }
 </script>
-<script src="shared/data.facts.js?v=20261218-10beea6"></script>
-<script src="shared/facts.js?v=20261218-10beea6"></script>
-<script src="shared/statusbar.js?v=20261218-10beea6"></script>
+<script src="shared/data.facts.js?v=20261218-047db47"></script>
+<script src="shared/facts.js?v=20261218-047db47"></script>
+<script src="shared/statusbar.js?v=20261218-047db47"></script>
 </body>
 </html>

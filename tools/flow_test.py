@@ -1019,6 +1019,55 @@ def status_bar(browser, base):
     ctx.close()
 
 
+def lab_import(browser, base):
+    print('\nBring in lab results (KYLT summary file)')
+    import datetime, tempfile
+    td = datetime.date.today(); ds = lambda n: (td - datetime.timedelta(days=n)).isoformat()
+    def T(test, d, marks, marked=(), kind='values'):
+        m = dict(high=0, low=0, abnormal=0, normal=0, none=0); m.update(marks)
+        return dict(test=test, kind=kind, date=d, panels=['x'], n=sum(m.values()), marks=m, marked=list(marked))
+    doc = {'schema': 'kylt-bridge/1', 'made': ds(0), 'from': '0.12.0', 'tests': [
+        T('CBC', ds(9), dict(abnormal=2, none=1), [dict(name='RDW', v='14.6', u='%', s='abnormal'), dict(name='White blood cells (TLC)', v='12.9', u='10^3/uL', s='abnormal')]),
+        T('Lipid Profile', ds(40), dict(none=4)),
+        T('Vitamin D', ds(300), dict(normal=1)),
+        T('Not A KYH Test', ds(5), dict(none=1)),
+        T('<b>Thyroid Function Test</b>', ds(20), dict(none=2))]}
+    good = os.path.join(tempfile.mkdtemp(), 'kylt-for-kyh.json'); open(good, 'w').write(json.dumps(doc))
+    bad = os.path.join(os.path.dirname(good), 'bad.json'); open(bad, 'w').write('{"schema":"something-else","tests":[]}')
+    page = browser.new_page(viewport={'width': 1100, 'height': 900})
+    prof = {'age': 45, 'sex': 'Male', 'heightCm': 172, 'weightKg': 80, 'bmi': 27, 'whtr': None, 'waistCm': None, 'symptoms': ['Fatigue'], 'smoking': 'Never', 'dietType': 'Vegetarian'}
+    state = {'profile': prof, 'vitals': {}, 'diagnostics': {'answers': {'Vitamin D': {'decision': 'skip', 'done': False, 'recency': None, 'resultStatus': None, 'resultNote': None, 'skipReason': 'Not relevant to me'}}}, 'routine': {}}
+    inject(page, base, state, 'diagnostics.html'); page.wait_for_selector('#kylt-open')
+    page.click('#kylt-open'); page.wait_for_selector('#kylt-dialog')
+    page.set_input_files('#kli-file', bad); page.wait_for_selector('.kli-err')
+    check('not a KYLT summary' in page.inner_text('.kli-err') and page.locator('#kli-apply:visible').count() == 0, 'a file that is not a KYLT summary is refused with a plain message')
+    page.set_input_files('#kli-file', good); page.wait_for_selector('.kli-list')
+    txt = page.inner_text('#kylt-dialog')
+    check('CBC' in txt and 'Lipid Profile' in txt and 'Not A KYH Test' not in txt and '2 more in the file are not in the KYH list' in txt.replace('\n', ' '), 'the dialog lists the matching tests and says how many it ignored')
+    check('The report marks 2 Flagged' in txt and 'The report printed no marks' in txt and 'RDW 14.6 %' in txt, 'it shows the report\'s own marks, nothing worked out')
+    check(page.locator('input[data-t="Vitamin D"]').is_checked() is False and 'left as it is' in txt, 'a test the person set aside ("Not for me") is not ticked and is left alone')
+    check(page.locator('input[data-t="Thyroid Function Test"]').count() == 0, 'markup in a name is stripped, so it matches nothing')
+    check(page.evaluate("() => (JSON.parse(sessionStorage.getItem('chart_state_v1')).labs || null) === null"), 'nothing is stored until Apply')
+    page.click('#kli-apply'); page.wait_for_selector('.test-card'); page.wait_for_timeout(600)
+    st = state_of(page); a = st['diagnostics']['answers']
+    check(a['CBC']['decision'] == 'done' and a['CBC']['recency'] == 'Within 6 months' and a['CBC']['resultStatus'] == 'Flagged \u2014 needs attention' and 'RDW 14.6 %' in a['CBC']['resultNote'], 'CBC: Already done, Within 6 months, Flagged because the report marked two values', a.get('CBC'))
+    check(a['Lipid Profile']['decision'] == 'done' and a['Lipid Profile']['resultStatus'] is None, 'Lipid Profile: done, and NO result status because the report printed no marks')
+    check(a['Vitamin D']['decision'] == 'skip', 'the unticked test keeps the person\'s own answer')
+    check(st['labs']['tests'] and st['labs']['applied'] == ['CBC', 'Lipid Profile'] and st['labs']['tests'][0].get('marked') is not None, 'the small summary is kept with the other answers')
+    cards = page.eval_on_selector_all('.test-card', 'els => els.map(e => e.dataset.test)')
+    if 'CBC' in cards:
+        c = page.locator('.test-card[data-test="CBC"]')
+        check(c.locator('input[value="yes"]').is_checked() and 'From your lab file' in c.inner_text() and c.locator('select.recency-select').first.input_value() == 'Within 6 months', 'the CBC card shows Already done, the date line and the recency')
+    check(not any('Thyroid' in k and '<' in k for k in a), 'no markup reached the state')
+    page.reload(); page.wait_for_selector('.test-card'); page.wait_for_timeout(500)
+    check((state_of(page).get('labs') or {}).get('applied') == ['CBC', 'Lipid Profile'], 'the summary survives a reload (the state allows a labs key)')
+    page.click('#kylt-open'); page.wait_for_selector('#kli-remove')
+    page.once('dialog', lambda d: d.accept()); page.click('#kli-remove'); page.wait_for_timeout(800)
+    st = state_of(page)
+    check('labs' not in st and 'CBC' not in st['diagnostics']['answers'] and 'Vitamin D' in st['diagnostics']['answers'], 'Remove lab results takes out the summary and only the answers it set')
+    page.close()
+
+
 def main():
     headed = '--headed' in sys.argv
     problems = []
@@ -1054,6 +1103,10 @@ def main():
             lighter_start(browser, base)
         except Exception as e:
             check(False, 'shorter start checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
+        try:
+            lab_import(browser, base)
+        except Exception as e:
+            check(False, 'lab import checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
         try:
             test_one_video(browser, base)
         except Exception as e:

@@ -94,7 +94,7 @@ function purgeLegacyRemember() {
    untrusted input. Keep only known top-level keys, drop prototype-polluting
    keys, cap size/depth, and strip < > from every string so it can never be
    turned into markup even if some page forgets to escape it. */
-const STATE_ALLOWED_KEYS = ['acknowledgedLimitations','profile','vitals','diagnostics','routine','exercises','diet'];
+const STATE_ALLOWED_KEYS = ['acknowledgedLimitations','profile','vitals','diagnostics','routine','exercises','diet','labs'];
 // Active-care symptoms the app does not take (About page scope). Kept out of the picker and out of incoming state.
 window.RED_FLAG_SYMPTOMS = new Set(['Chest Pain', 'Fainting / Passing Out', 'Blood in Stool', 'Palpable Lump']);
 

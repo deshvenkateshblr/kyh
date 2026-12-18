@@ -1634,3 +1634,21 @@ details.more-detail[open] > summary::before, details.rt-fine[open] > summary::be
 .radio-pair { flex-wrap: wrap; }
 .refine-back { background:none; border:0; padding:6px 2px; cursor:pointer; font:inherit; font-size:13px; color:var(--muted); text-decoration:underline; }
 .fq-title { margin-bottom:6px; }
+
+/* Bring in my lab results (KYLT summary file) */
+.kli-back { position: fixed; inset: 0; z-index: 9998; background: rgba(24,38,32,.55); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 12px; overflow: auto; }
+.kli { background: var(--panel); border: 1px solid var(--line); max-width: 760px; width: 100%; padding: 22px 22px 18px; }
+.kli h2 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 26px; }
+.kli-p { margin: 8px 0; line-height: 1.5; color: var(--ink-soft); font-size: 15px; }
+.kli-fine { font-size: 13px; color: var(--muted); }
+.kli-err { color: var(--rose); margin: 10px 0; font-size: 15px; }
+.kli-file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.kli-pick:focus-visible, .kli-file:focus-visible + .kli-pick { outline: 2px solid var(--teal); outline-offset: 2px; }
+.kli-list { margin: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.kli-r { display: grid; grid-template-columns: 26px minmax(110px,1.1fr) minmax(110px,1fr) minmax(140px,1.6fr) minmax(90px,.8fr); gap: 4px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: start; cursor: pointer; }
+.kli-h { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); cursor: default; }
+.kli-r small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.kli-foot { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 14px; }
+.kli-foot [hidden] { display: none; }
+.lab-from { margin-top: 6px; font-size: 13px; color: var(--teal); }
+@media (max-width: 640px) { .kli-r { grid-template-columns: 26px 1fr; } .kli-r > span:nth-child(n+3) { grid-column: 2; } .kli-h { display: none; } }
