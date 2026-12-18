@@ -286,6 +286,9 @@ const intensityChip = `<span class="meta-chip">${esc(ex.intensity || '—')} int
   </div>
   <p class="tp-skip"><a href="#" id="mp-skip">Skip the rest and go to Diet &rarr;</a></p>`;
       // Wire up Video Demo Accordions with Content Swap
+      function closeOtherDetails(except) {
+        document.querySelectorAll('.demo-toggle-btn[aria-expanded="true"]').forEach(b => { if (b !== except) b.click(); });
+      }
       document.querySelectorAll('.demo-toggle-btn').forEach(btn => {
       btn.addEventListener('click', function() {
       const idx = this.getAttribute('data-index');
@@ -310,6 +313,7 @@ const intensityChip = `<span class="meta-chip">${esc(ex.intensity || '—')} int
       standardBlock.style.display = 'block';
       } else {
       // Switch to Demo view: swap content and inject player
+      closeOtherDetails(this);   // only one video at a time
       this.setAttribute('aria-expanded', 'true');
       this.innerHTML = `✕ Close Details`;
 
@@ -350,6 +354,7 @@ const intensityChip = `<span class="meta-chip">${esc(ex.intensity || '—')} int
         }).join('');
       }
       function showPage(n, jump) {
+        closeOtherDetails(null);   // a video left open on the page you are leaving would keep playing out of sight
         page = Math.max(0, Math.min(pages - 1, n));
         cardEls.forEach((c, i) => { c.style.display = Math.floor(i / PER) === page ? '' : 'none'; });
         const from = page * PER + 1, to = Math.min(cardEls.length, from + PER - 1);

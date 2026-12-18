@@ -569,6 +569,26 @@ def test_videos(browser, base):
     page.close()
 
 
+def test_one_video(browser, base):
+    print('\nOne video at a time')
+    prof = {'age': 45, 'sex': 'Male', 'heightCm': 172, 'weightKg': 80, 'bmi': 27, 'whtr': None, 'waistCm': None, 'symptoms': ['Fatigue']}
+    state = {'profile': prof, 'vitals': {}, 'diagnostics': {}, 'routine': {}}
+    page = browser.new_page(viewport={'width': 1100, 'height': 900})
+    inject(page, base, state, 'diagnostics.html'); page.wait_for_selector('.test-card')
+    # make the first three tests have videos so two sit on page 1 and one on page 2
+    n = page.evaluate("""() => { const cs = [...document.querySelectorAll('.test-card')]; return cs.length; }""")
+    page.close()
+    page = browser.new_page(viewport={'width': 1100, 'height': 900})
+    page.route('**/shared/data.diagnostics.js*', lambda r: r.fulfill(response=r.fetch(), body=r.fetch().text() + "\n;(function(){window.DIAG.forEach(function(d){d.video_url='https://www.youtube.com/watch?v=dQw4w9WgXcQ';});})();", content_type='application/javascript'))
+    inject(page, base, state, 'diagnostics.html'); page.wait_for_selector('.test-card .demo-toggle-btn')
+    btns = page.locator('.test-card .demo-toggle-btn')
+    btns.nth(0).evaluate('b => b.click()'); page.wait_for_timeout(150)
+    btns.nth(1).evaluate('b => b.click()'); page.wait_for_timeout(150)
+    check(page.locator('.test-card iframe').count() == 1, 'opening a second video closes the first (tests)')
+    page.locator('#tp-next').evaluate('b => b.click()'); page.wait_for_timeout(200)
+    check(page.locator('.test-card iframe').count() == 0, 'moving to the next page closes an open video (tests)')
+    page.close()
+
 def honest_flow(browser, base):
     print('\nHonest promises, one-click finish')
     page = browser.new_page(viewport={'width': 1100, 'height': 900})
@@ -1034,6 +1054,10 @@ def main():
             lighter_start(browser, base)
         except Exception as e:
             check(False, 'shorter start checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
+        try:
+            test_one_video(browser, base)
+        except Exception as e:
+            check(False, 'one-video checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
         try:
             test_videos(browser, base)
         except Exception as e:
