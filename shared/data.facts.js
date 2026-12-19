@@ -35,7 +35,7 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
   var ACS_DIET = { org: 'American Cancer Society', title: 'Guideline for Diet and Physical Activity for Cancer Prevention', url: 'https://www.cancer.org/healthy/eat-healthy-get-active/acs-guidelines-nutrition-physical-activity-cancer-prevention.html', pageDate: 'No date on the page; record our own review date' };
   var ICMR = 'https://www.nin.res.in/dietaryguidelines/pdfjs/locale/DGI24thJune2024fin.pdf';
   function hook(text, cta) { return { text: text, cta: cta, target: 'profile.html' }; }
-  var T = '2026-11-22', T2 = '2026-12-02', T3 = '2026-12-03', T4 = '2026-12-08', T5 = '2026-12-11';
+  var T = '2026-11-22', T2 = '2026-12-02', T3 = '2026-12-03', T4 = '2026-12-08', T5 = '2026-12-11', T6 = '2026-12-19';
 
   window.FACTS = [
     /* ---- tests: body wonder & lab clarity ---- */
@@ -397,6 +397,72 @@ window.FACTS_SHARE_BASE = 'https://vividnova.com/kyh/';
       quote: 'Dietary Guidelines for Indians',
       source: { org: 'ICMR-NIN', title: 'Dietary Guidelines for Indians (2024)', url: ICMR, pageDate: 'June 2024' },
       caveat: 'PDF: the weekly checker skips PDFs, so check by hand.',
-      hook: hook('See how treats fit into your day.', 'Start my check'), status: 'ready', checked: T5 }
+      hook: hook('See how treats fit into your day.', 'Start my check'), status: 'ready', checked: T5 },
+
+    /* ---- added 2026-12-11 (batch 6): innovative & less-invasive diagnostic tech ---- */
+    { id: 'nhs-fit-home-screening', area: 'tests', kind: 'fact', headline: 'An at-home stool test can spot hidden bowel cancer risk early',
+      post: '🧪 Modern screening doesn’t always start in a hospital: a simple at-home FIT test checks a tiny stool sample for invisible blood, catching bowel cancer early when treatment works best (NHS).',
+      claim: 'The NHS notes that bowel cancer screening uses a faecal immunochemical test (FIT) you do at home to look for hidden blood in a stool sample—helping find cancer early, before symptoms start, when it is easier to treat.',
+      quote: 'You collect the sample at home and send it by post to be tested. It can help find cancer early',
+      source: { org: 'NHS', title: 'Bowel cancer screening', url: 'https://www.nhs.uk/tests-and-treatments/bowel-cancer-screening/', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which screening tests fit your age.', 'Get my starter list'), status: 'ready', checked: T5 },
+    { id: 'acs-3d-mammography', area: 'tests', kind: 'fact', headline: 'How 3D mammograms improve detection—especially for dense breasts',
+      post: '🔬 3D mammography builds a layered 3D view from low-dose X-rays, helping doctors find some breast cancers better—especially in dense breasts—with fewer false-positive callbacks (ACS).',
+      claim: 'The American Cancer Society notes that 3D mammograms combine X-rays from multiple angles into a 3D picture—appearing to find some breast cancers better and helping women with dense breasts.',
+      quote: 'It also appears to find some breast cancers better and be helpful in women with dense breasts.',
+      source: { org: 'American Cancer Society', title: 'Mammograms', url: 'https://www.cancer.org/cancer/types/breast-cancer/screening-tests-and-early-detection/mammograms.html', pageDate: 'Verified Dec 11, 2026' },
+      when: { sex: 'F' },
+      hook: hook('See which screenings belong on your list.', 'Get my starter list'), status: 'ready', checked: T5 },
+    { id: 'acs-low-dose-ct-lung', area: 'tests', kind: 'fact', headline: 'Low-dose CT scans catch lung cancer when it is small and treatable',
+      post: '🫁 For higher-risk adults (especially current or past smokers), an annual low-dose CT scan can spot lung cancer when it is still small and far more likely to be treated successfully (ACS).',
+      claim: 'The American Cancer Society explains that a low-dose CT (LDCT) scan is used to screen higher-risk adults (mainly those who smoke or used to smoke), helping find lung cancer at an earlier stage when it is small and more likely to be treated successfully.',
+      quote: 'If lung cancer is found at an earlier stage, when it is small and before it has spread, it is more likely to be treated successfully.',
+      source: { org: 'American Cancer Society', title: 'Can Lung Cancer Be Found Early?', url: 'https://www.cancer.org/cancer/types/lung-cancer/detection-diagnosis-staging/detection.html', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See whether lung screening fits your profile.', 'Get my starter list'), status: 'ready', checked: T5 },
+
+    /* ---- added 2026-12-11 (batch 7): diagnostic fidelity & precision medicine ---- */
+    { id: 'acs-biomarker-precision', area: 'tests', kind: 'fact', headline: 'From one-size-fits-all to DNA-matched cancer care',
+      post: '🧬 Biomarker tests can now spot abnormal DNA, RNA, or proteins in blood or tissue—letting doctors match patients to targeted therapies instead of one-size-fits-all treatment (ACS).',
+      claim: 'The American Cancer Society explains that biomarker testing—a key part of precision medicine—can check blood or tissue for abnormal DNA, RNA, or proteins to help match patients with targeted therapy or immunotherapy.',
+      quote: 'Biomarker testing is a key part of precision medicine or personalized medicine.',
+      quote2: 'check blood or other body fluids for signs of cancer, such as abnormal pieces of DNA, RNA, or proteins.',
+      source: { org: 'American Cancer Society', title: 'Biomarker Tests and Cancer Treatment', url: 'https://www.cancer.org/cancer/diagnosis-staging/tests/biomarker-tests.html', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which preventive checks fit your profile.', 'Get my starter list'), status: 'ready', checked: T5 },
+    { id: 'nei-oct-eye-scan', area: 'tests', kind: 'fact', headline: 'Light-wave eye scans image the retina without touching your eye',
+      post: '👁️ Optical coherence tomography (OCT) uses light waves to take detailed cross-sectional pictures inside your eye in minutes—spotting macular changes before vision fades (NIH NEI).',
+      claim: 'The National Eye Institute explains that optical coherence tomography (OCT) takes detailed pictures of the inside of your eye—helping eye doctors detect and monitor conditions like age-related macular degeneration early.',
+      quote: 'optical coherence tomography (OCT). In an OCT test, your eye doctor will take pictures',
+      source: { org: 'NIH NEI', title: 'Age-Related Macular Degeneration (AMD)', url: 'https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/age-related-macular-degeneration', pageDate: 'Verified Dec 11, 2026' },
+      hook: hook('See which vision and health checks fit your age.', 'Get my starter list'), status: 'ready', checked: T5 },
+
+    /* ---- added 2026-12-19: high-engagement, live-verified diet science & myths ---- */
+    { id: 'nhs-hidden-salt-three-quarters', area: 'diet', kind: 'myth', headline: 'Most of the salt you eat isn’t from your salt shaker',
+      post: '🧂 Myth check: around three quarters of the salt we eat comes from packaged and everyday foods—not the shaker. Adults should cap salt at 6 g (~1 level tsp) a day (NHS).',
+      claim: 'The NHS notes that around three quarters of the salt we eat comes from packaged and everyday foods—and recommends adults have no more than 6 g of salt a day (around 1 level teaspoon), including salt added during and after cooking.',
+      quote: 'Around three quarters of the salt we eat comes from packaged and everyday foods',
+      quote2: 'Adults should have no more than 6g of salt a day (around 1 level teaspoon).',
+      source: { org: 'NHS', title: 'Salt in your diet', url: 'https://www.nhs.uk/live-well/eat-well/food-types/salt-in-your-diet/', pageDate: 'Verified Dec 19, 2026' },
+      hook: hook('Check how your daily meals line up.', 'Start my check'), status: 'ready', checked: T6 },
+    { id: 'harvard-eggs-saturated-fat', area: 'diet', kind: 'myth', headline: 'Are eggs really risky for your cholesterol?',
+      post: '🥚 Plot twist: your liver makes cholesterol mostly from saturated and trans fat—not dietary cholesterol. A large egg has only ~1.5 g saturated fat (Harvard Health).',
+      claim: 'Harvard Health explains that your liver is stimulated to make cholesterol primarily by saturated fat and trans fat in the diet, not dietary cholesterol—and a large egg contains only about 1.5 g of saturated fat.',
+      quote: 'The liver is stimulated to make cholesterol primarily by saturated fat and trans fat in our diet, not dietary cholesterol.',
+      quote2: 'a large egg contains little saturated fat - about 1.5 grams (g).',
+      source: { org: 'Harvard Health', title: 'Are eggs risky for heart health?', url: 'https://www.harvardhealth.org/heart-health/are-eggs-risky-for-heart-health', pageDate: 'Verified Dec 19, 2026' },
+      hook: hook('See how your everyday foods add up.', 'Start my check'), status: 'ready', checked: T6 },
+    { id: 'nhs-fibre-30g-target', area: 'diet', kind: 'fact', headline: '30 g of fibre a day protects your heart, gut, and blood sugar',
+      post: '🌾 Most adults eat ~20 g of fibre a day—short of the 30 g goal. Enough fibre is linked to lower risks of heart disease, stroke, type 2 diabetes, and bowel cancer (NHS).',
+      claim: 'The NHS notes that eating plenty of fibre is associated with a lower risk of heart disease, stroke, type 2 diabetes, and bowel cancer—and advises adults to aim for 30 g a day (most average about 20 g).',
+      quote: 'Eating plenty of fibre is associated with a lower risk of heart disease, stroke, type 2 diabetes and bowel cancer.',
+      quote2: 'our dietary fibre intake should increase to 30g a day',
+      source: { org: 'NHS', title: 'How to get more fibre into your diet', url: 'https://www.nhs.uk/live-well/eat-well/digestive-health/how-to-get-more-fibre-into-your-diet/', pageDate: 'Verified Dec 19, 2026' },
+      hook: hook('Check how your daily plate compares.', 'Start my check'), status: 'ready', checked: T6 },
+    { id: 'medline-vitamin-c-iron-boost', area: 'diet', kind: 'fact', headline: 'Pairing vitamin C with meals helps your body absorb more iron',
+      post: '🍋 Kitchen hack backed by science: vitamin C-rich foods like citrus, tomatoes, and potatoes boost iron absorption—and cooking in a cast-iron pan adds iron too (MedlinePlus).',
+      claim: 'MedlinePlus notes that foods rich in vitamin C (such as citrus, strawberries, tomatoes, and potatoes) increase iron absorption—and cooking foods in a cast-iron skillet can also increase the iron provided.',
+      quote: 'Foods rich in vitamin C (such as citrus, strawberries, tomatoes, and potatoes) also increase iron absorption.',
+      quote2: 'Cooking foods in a cast-iron skillet can also help to increase the amount of iron provided.',
+      source: { org: 'MedlinePlus', title: 'Iron in diet', url: 'https://medlineplus.gov/ency/article/002422.htm', pageDate: 'Verified Dec 19, 2026' },
+      hook: hook('See whether an iron check belongs on your list.', 'Get my starter list'), status: 'ready', checked: T6 }
   ];
 })();
