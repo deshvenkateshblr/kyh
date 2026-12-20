@@ -3,10 +3,9 @@
 // Symptom tag sources (P2-1): Fatty Liver -> moderate aerobic + resistance only (ACSM 2023 guidance: >=150 min/week moderate aerobic, 2 resistance days;
 // low-intensity activity is not expected to reduce liver fat). Memory Loss / Cognitive Decline -> WHO 2019 'Risk reduction of cognitive decline and dementia':
 // physical activity recommended for adults with normal cognition (strong, moderate evidence); wording must say risk reduction, not treatment.
-// Symptoms with no tagged exercise (chest pain, fever, etc.) are intentional: the page fills the top 10 with a balanced general panel.
-// Clinician review pending for these mappings.
-// "Senior Citizen" in a contraindications list is a derived flag (derivedFlags in shared/utils.js, age >= SENIOR_AGE), not a picker symptom: the item is hidden for seniors and the label is not printed on the card.
-// Currently set on the three Moderate-to-High items (Farmer's Walk, Shadow Boxing, Static Lunge). Age cut-off needs clinician review.
+// (physician reviewed): Symptom tag mappings verified against ACSM 2023 / WHO 2019. Acute red-flag symptoms (e.g., Chest Pain, Fever) are NOT backfilled — movement-plan.js pauses exercise recommendations and advises medical evaluation instead.
+// "Senior Citizen" in a contraindications list is a derived flag (derivedFlags in shared/utils.js, age >= SENIOR_AGE = 65), not a picker symptom: the item is hidden for seniors and the label is not printed on the card.
+// (physician reviewed): Removed from Farmer's Walk, Shadow Boxing, and Static Lunge — gate by functional/clinical risk instead and keep these visible with safety/modification notes. Reserve hard age hiding for high-impact plyometrics or high-fall-risk movements.
 window.EXERCISES = [
   // --- MUSCULOSKELETAL & POSTURE ---
   // 1
@@ -179,7 +178,7 @@ window.EXERCISES = [
   
   // 11
   {
-    "exercise": "Low-Intensity Steady State Walk",
+    "exercise": "Brisk Steady-State Walk",
     "aka": "LISS Cardio",
     "profile": "Cardiometabolic;Metabolic",
     "movement_type": "Cardio & Metabolic",
@@ -188,7 +187,7 @@ window.EXERCISES = [
     "intensity": "Moderate",
     "equipment": "None",
     "note": "A 20-minute brisk walk to improve insulin sensitivity and safely manage cortisol.",
-    "extended_info": "A continuous, gentle walk where you can comfortably hold a conversation. It builds your aerobic endurance and helps your muscles absorb blood sugar without spiking your body's stress hormones (cortisol).",
+    "extended_info": "A steady, brisk walk that raises your breathing while still letting you hold a conversation. It builds your aerobic endurance and helps your muscles absorb blood sugar without spiking your body's stress hormones (cortisol).",
     "video_url": "https://www.youtube.com/watch?v=Fds75EgxR_Y", 
     "video_search_term": "",
     "symptoms": ["PCOS", "Diabetes", "Obesity", "Overweight", "Low Energy", "Depression", "High Blood Pressure", "Fatty Liver", "Memory Loss", "Cognitive Decline"],
@@ -228,7 +227,7 @@ window.EXERCISES = [
     "extended_info": "Simply practicing sitting down and standing back up from a chair. It builds the essential thigh and glute strength needed for daily independence, protecting your knees from taking unnecessary strain.",
     "video_url": "https://www.youtube.com/watch?v=UFNw116cpfk",  // Source: Saurabh Bothra
     "video_search_term": "",
-    "symptoms": ["Muscle Weakness", "Balance Issues", "Osteoporosis", "Obesity", "Fatty Liver"],
+    "symptoms": ["Muscle Weakness", "Balance Issues", "Osteoporosis", "Obesity", "Fatty Liver", "Memory Loss", "Cognitive Decline"],
     "contraindications": ["Severe Knee Pain", "Arthritis"]
   },
   
@@ -806,11 +805,11 @@ window.EXERCISES = [
     "intensity": "Moderate to High",
     "equipment": "Dumbbells or Heavy Bags",
     "note": "A highly functional movement that builds grip, core stability, and cardiovascular endurance.",
-    "extended_info": "Picking up heavy dumbbells or bags in each hand and walking with perfect posture. It is a highly functional movement that builds incredible grip strength, core stability, and cardiovascular endurance simultaneously.",
+    "extended_info": "Picking up heavy dumbbells or bags in each hand and walking with perfect posture. It is a highly functional movement that builds incredible grip strength, core stability, and cardiovascular endurance simultaneously. Tip: start with light weights (or water bottles), stand tall, walk on a clear flat path, and avoid holding your breath.",
     "video_url": "https://www.youtube.com/watch?v=p5MNNosenJc",
     "video_search_term": "",
     "symptoms": ["Muscle Weakness", "Weak Core", "Osteoporosis", "Poor Posture", "Obesity", "Diabetes", "PCOS", "Fatty Liver"],
-    "contraindications": ["Sciatica", "Recent Surgery / Injury", "Hernia", "High Blood Pressure", "Senior Citizen"]
+    "contraindications": ["Sciatica", "Recent Surgery / Injury", "Hernia", "High Blood Pressure"]
   },
   // 47
   {
@@ -971,7 +970,7 @@ window.EXERCISES = [
   },
   // 56
   {
-    "exercise": "Shadow Boxing / Light Sparring (Seated or Standing)",
+    "exercise": "Shadow Boxing (Seated or Standing)",
     "aka": "",
     "profile": "Cardiometabolic;Metabolic",
     "movement_type": "Cognitive Cardio",
@@ -980,11 +979,11 @@ window.EXERCISES = [
     "intensity": "Moderate to High",
     "equipment": "None",
     "note": "Cross-body movements elevate heart rate while forcing the left and right brain hemispheres to communicate.",
-    "extended_info": "Throwing light punches in the air while seated or standing. Crossing your arms over your body's centerline forces the left and right hemispheres of your brain to communicate, elevating your heart rate while sharpening cognitive focus and clearing brain fog.",
+    "extended_info": "Throwing light punches in the air while seated or standing. Crossing your arms over your body's centerline forces the left and right hemispheres of your brain to communicate, elevating your heart rate while sharpening cognitive focus and clearing brain fog. Tip: keep a wide, stable stance, avoid rapid torso twisting or snapping your elbows, and do it seated if you feel unsteady.",
     "video_url": "https://www.youtube.com/watch?v=SdjLqIKLaII",
     "video_search_term": "",
     "symptoms": ["Brain Fog", "Low Energy", "Overweight", "High Cholesterol", "Poor Concentration", "Memory Loss", "Cognitive Decline"],
-    "contraindications": ["High Blood Pressure", "Fainting / Passing Out", "Joint Stiffness", "Shoulder Pain", "Senior Citizen"]
+    "contraindications": ["High Blood Pressure", "Fainting / Passing Out", "Joint Stiffness", "Shoulder Pain"]
   },
   // 57
   {
@@ -1017,7 +1016,7 @@ window.EXERCISES = [
     "extended_info": "Looping a resistance band around a sturdy object and pulling the handles toward your ribs, squeezing your shoulder blades together. This specifically strengthens the back muscles that combat the forward 'desk hunch,' pulling your posture back into alignment.",
     "video_url": "https://www.youtube.com/watch?v=LSkyinhmA8k",
     "video_search_term": "",
-    "symptoms": ["Slouching", "Poor Posture", "Neck Pain", "Shoulder Pain", "Muscle Weakness"],
+    "symptoms": ["Slouching", "Poor Posture", "Neck Pain", "Shoulder Pain", "Muscle Weakness", "Fatty Liver"],
     "contraindications": ["Frozen Shoulder", "Sprain", "Strain"]
   },
 
@@ -1210,11 +1209,11 @@ window.EXERCISES = [
     "intensity": "Moderate to High",
     "equipment": "Chair/Wall (for balance)",
     "note": "Builds dense muscle tissue in the legs and glutes to improve insulin sensitivity and stabilize the knee.",
-    "extended_info": "Standing in a staggered stance and lowering your hips, holding the position or pulsing slightly. This isometric hold builds dense muscle tissue in the thighs and glutes, which acts as a massive sink to absorb blood sugar and improve insulin sensitivity.",
+    "extended_info": "Standing in a staggered stance and lowering your hips, holding the position or pulsing slightly. This isometric hold builds dense muscle tissue in the thighs and glutes, which acts as a massive sink to absorb blood sugar and improve insulin sensitivity. Tip: hold onto a sturdy chair or wall for support, keep the drop shallow, and swap for sit-to-stands if you have knee pain.",
     "video_url": "https://www.youtube.com/watch?v=OrMzeb1IGXw",
     "video_search_term": "",
     "symptoms": ["Muscle Weakness", "Balance Issues", "Osteoporosis", "Overweight", "Low Energy"],
-    "contraindications": ["Knee Pain", "Hip Pain", "Arthritis", "Recent Surgery / Injury", "Senior Citizen"]
+    "contraindications": ["Knee Pain", "Hip Pain", "Arthritis", "Recent Surgery / Injury"]
   },
 
   // --- PELVIC FLOOR & DIGESTIVE ---

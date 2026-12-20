@@ -396,7 +396,7 @@ def regressions(page, base):
     print('\nRegression checks, injected state')
     prof = {'age': 45, 'sex': 'Female', 'heightCm': 160, 'weightKg': 65, 'bmi': 25.4, 'whtr': 0.5,
             'symptoms': ['Balance Issues', 'Osteoporosis', 'Muscle Weakness', 'Memory Loss', 'Cognitive Decline']}
-    seniors = ("Farmer's Walk (Loaded Carries)", 'Shadow Boxing / Light Sparring (Seated or Standing)', 'Static Lunge (Split Squat Hold)')
+    seniors = ("Farmer's Walk (Loaded Carries)", 'Shadow Boxing (Seated or Standing)', 'Static Lunge (Split Squat Hold)')
     shown = {}
     for age in (64, 65):
         confirmed = {'activitiesConfirmed': True, 'activities': [{'id': 'act_011', 'freq': 'daily', 'hours': 7, 'mins': 0}], 'estimatedCalories': 2000}
@@ -408,7 +408,14 @@ def regressions(page, base):
         check('routine.html' in page.url, f'age {age}: the old Exercises address forwards to the Routine page')
         check('Senior Citizen' not in page.inner_text('body'), f'age {age}: derived flag is never printed')
     check(len(shown[64]) >= 1, 'age 64: moderate-to-high items can still appear', shown[64])
-    check(shown[65] == [], 'age 65: moderate-to-high items are hidden', shown[65])
+    check(len(shown[65]) >= 1, 'age 65: moderate-to-high items are kept visible (gated by risk, not age alone)', shown[65])
+
+    # acute red-flag symptom pauses exercise recommendations instead of backfilling
+    inject(page, base, {'profile': dict(prof, age=45, symptoms=['Fever']), 'vitals': {}, 'diagnostics': {},
+                        'routine': {'activitiesConfirmed': True, 'activities': [{'id': 'act_011', 'freq': 'daily', 'hours': 7, 'mins': 0}], 'estimatedCalories': 2000}}, 'routine-plan.html')
+    page.wait_for_selector('#movement-plan .card')
+    check(page.locator('#movement-plan .test-card').count() == 0, 'acute red-flag (Fever): no exercise cards shown')
+    check('pause exercise' in page.inner_text('#movement-plan').lower(), 'acute red-flag (Fever): pause notice shown')
 
     # incoming links are untrusted: red flags are dropped when state arrives in a #d= fragment
     page.goto(base + 'not-ready.html')

@@ -42,13 +42,23 @@ const KYH_BRAND_BLURB =
     return 0;
   }
   /**
-   * Burn band: lower than average / typical / higher than average.
-   * Cut-offs and their (limited) basis are documented at BURN_LOW_KCAL in shared/utils.js.
-   * The band shapes insight wording, the Doctor Brief label, and small water/protein bumps.
-   * It does not choose diet rows and does not set the diet target.
+   * Activity band for the Doctor Brief label and insight wording.
+   * Uses size-neutral PAL bands (FAO/WHO/UNU: <1.40 sedentary, 1.40-1.69 lightly active,
+   * 1.70-1.99 moderately active, >=2.00 vigorously active) when profile resting energy
+   * is available; falls back to BURN_LOW_KCAL / BURN_HIGH_KCAL otherwise.
    */
-  function activityBandFromBurn(kcal) {
+  function activityBandFromBurn(kcal, profile) {
     if (kcal == null || isNaN(kcal)) return null;
+    if (profile && typeof restingKcalPerDay === 'function') {
+      const rest = restingKcalPerDay(profile);
+      if (rest > 0) {
+        const pal = kcal / rest;
+        if (pal >= 2.00) return { id: 'Vigorously active', label: `vigorously active (PAL ${pal.toFixed(2)})`, pal };
+        if (pal >= 1.70) return { id: 'Moderately active', label: `moderately active (PAL ${pal.toFixed(2)})`, pal };
+        if (pal >= 1.40) return { id: 'Lightly active', label: `lightly active (PAL ${pal.toFixed(2)})`, pal };
+        return { id: 'Sedentary', label: `sedentary (PAL ${pal.toFixed(2)})`, pal };
+      }
+    }
     const hi = typeof BURN_HIGH_KCAL !== 'undefined' ? BURN_HIGH_KCAL : 2400;
     const lo = typeof BURN_LOW_KCAL !== 'undefined' ? BURN_LOW_KCAL : 1800;
     if (kcal > hi) return { id: 'Active', label: 'higher than average (Active)', lo: hi + 1, hi: null };

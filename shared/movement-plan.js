@@ -118,20 +118,27 @@ function buildRecommendations(matches, selectedSymptomsArr) {
   return ensureBalance(combined, matches, selectedSymptomsArr);
 }
 
-/* Balance guard (NEEDS PHYSICIAN / TRAINER REVIEW): adults should see at least
-   2 strength and 1 aerobic option when any are eligible (not contraindicated),
-   so the list is not all breathwork and stretches. Swaps out the lowest-ranked
-   items that are neither. */
+/* Balance guard (physician reviewed):
+   - Adults (18-64): at least 2 strength and 2 aerobic options when eligible.
+   - Older adults (65+): at least 2 strength, 2 aerobic, and 1 balance/mobility option (WHO/CDC multicomponent guidance).
+   Swaps out the lowest-ranked items that do not fill a protected slot. */
+const ACUTE_EXERCISE_RED_FLAGS = new Set([
+  'Chest Pain', 'Fever', 'Fainting / Passing Out',
+  'Shortness of Breath at Rest', 'Sudden Severe Dizziness'
+]);
 const isStrengthEx = e => /strength|squat|bridge|plank|carry/i.test(e.movement_type || '') || /push-up|squat|row|step-up|lunge|calf raise/i.test(e.exercise);
 const isAerobicEx  = e => /cardio/i.test(e.movement_type || '') || /walk|stroll|swimming|pedaling|marching/i.test(e.exercise);
+const isBalanceEx  = e => /balance|fall prevention|mobility/i.test(e.movement_type || '') || /tai chi|qigong|heel-to-toe|single-leg/i.test(e.exercise);
 function ensureBalance(list, matches, symptoms) {
+  const isSenior = Number(profile && profile.age) >= (window.SENIOR_AGE || 65);
   const out = list.slice();
   const have = new Set(out.map(e => e.exercise));
   const rank = (a, b) => (b.symptoms || []).filter(x => symptoms.includes(x)).length -
                          (a.symptoms || []).filter(x => symptoms.includes(x)).length ||
                          a.exercise.localeCompare(b.exercise);
+  const isProtected = e => isStrengthEx(e) || isAerobicEx(e) || (isSenior && isBalanceEx(e));
   function top(pred, n) {
-    const protectedNames = new Set(out.filter(e => isStrengthEx(e) || isAerobicEx(e)).map(e => e.exercise));
+    const protectedNames = new Set(out.filter(isProtected).map(e => e.exercise));
     const cands = matches.filter(e => pred(e) && !have.has(e.exercise)).sort(rank);
     let added = 0;
     for (const c of cands) {
@@ -143,17 +150,36 @@ function ensureBalance(list, matches, symptoms) {
       out.splice(at, 1);
       out.push(Object.assign({group: assignGroup(c), viaSymptoms: [], bySymptom: false}, c));
       have.add(c.exercise);
+      protectedNames.add(c.exercise);
       added++;
     }
   }
   top(isStrengthEx, Math.max(0, 2 - out.filter(isStrengthEx).length));
-  top(isAerobicEx,  Math.max(0, 1 - out.filter(isAerobicEx).length));
+  top(isAerobicEx,  Math.max(0, 2 - out.filter(isAerobicEx).length));
+  if (isSenior) {
+    top(isBalanceEx, Math.max(0, 1 - out.filter(isBalanceEx).length));
+  }
   return out;
 }
 
 function renderResultsStage() {
   const symptoms = profile.symptoms || [];
   const userSymptoms = symptoms;
+  const activeRedFlags = userSymptoms.filter(s => ACUTE_EXERCISE_RED_FLAGS.has(s));
+  if (activeRedFlags.length) {
+    main.innerHTML = `
+  <div class="section-head">
+    <h2>Pause Exercise &amp; Seek Medical Advice</h2>
+  </div>
+  <div class="card" style="padding:18px;border-left:4px solid #b45309;">
+    <p style="margin:0 0 10px;"><strong>Exercise recommendations are paused</strong> because you reported: <strong>${esc(activeRedFlags.join(', '))}</strong>.</p>
+    <p style="margin:0;color:var(--ink-soft);">Exercising with acute chest pain, fainting, severe dizziness, shortness of breath at rest, or a systemic fever can be unsafe. Please rest and speak with a doctor before starting or resuming exercise (and stay fever-free for at least 24–48 hours before returning to activity).</p>
+  </div>
+  <div class="page-footer-nav" style="margin-top:16px;">
+    <a class="btn" href="diet.html">Continue to Diet &rarr;</a>
+  </div>`;
+    return;
+  }
 
   // 1. Gender + age filter
   // 2. Hard exclude any exercise whose contraindications intersect user symptoms

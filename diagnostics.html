@@ -82,16 +82,31 @@ function getPriorityRiskTests(profile){
   const out = [];
   const age = profile.age || 0;
   const syms = profile.symptoms || [];
-  // Core cardiometabolic checks (NEEDS PHYSICIAN REVIEW): standard first-line
-  // work-up for a known cardiovascular/metabolic condition, or from age 40.
-  const knownCardio = ['High Blood Pressure', 'Hypertension', 'High Cholesterol'].some(x => syms.includes(x));
-  const knownMetabolic = ['Diabetes', 'Type 2 Diabetes', 'Pre-diabetes', 'Prediabetes'].some(x => syms.includes(x));
-  if (knownCardio || knownMetabolic || age >= 40) {
-    out.push({test: 'Lipid Profile', reason: knownCardio || knownMetabolic ? 'Known condition' : 'Age 40+'});
-    out.push({test: 'HbA1c', reason: knownMetabolic ? 'Known condition' : knownCardio ? 'Blood-pressure work-up' : 'Age 40+'});
+  // Core cardiometabolic checks (physician reviewed):
+  // - Age 35+ (or 30+ for South Asian focus): Lipid Profile, HbA1c.
+  // - Known High Cholesterol alone: Lipid Profile, HbA1c (no routine resting ECG).
+  // - Known Diabetes / Pre-diabetes: Lipid Profile, HbA1c, Kidney Function Tests,
+  //   plus Microalbuminuria (uACR) for diagnosed diabetes.
+  // - Known High BP / Hypertension: Lipid Profile, HbA1c, ECG, Kidney Function Tests
+  //   (lab typically pairs with Electrolytes), Microalbuminuria (uACR).
+  const knownHypertension = ['High Blood Pressure', 'Hypertension'].some(x => syms.includes(x));
+  const knownCholesterol = syms.includes('High Cholesterol');
+  const knownDiabetes = ['Diabetes', 'Type 2 Diabetes'].some(x => syms.includes(x));
+  const knownPrediabetes = ['Pre-diabetes', 'Prediabetes'].some(x => syms.includes(x));
+  const knownMetabolic = knownDiabetes || knownPrediabetes;
+  const knownCardio = knownHypertension || knownCholesterol;
+  if (knownCardio || knownMetabolic || age >= 35) {
+    out.push({test: 'Lipid Profile', reason: knownCardio || knownMetabolic ? 'Known condition' : 'Age 35+'});
+    out.push({test: 'HbA1c', reason: knownMetabolic || knownCholesterol ? 'Known condition' : knownHypertension ? 'Blood-pressure work-up' : 'Age 35+'});
   }
-  if (knownCardio) {
+  if (knownHypertension) {
     out.push({test: 'ECG', reason: 'Blood-pressure work-up'});
+  }
+  if (knownHypertension || knownMetabolic) {
+    out.push({test: 'Kidney Function Tests', reason: knownHypertension ? 'Blood-pressure work-up' : 'Known condition'});
+  }
+  if (knownHypertension || knownDiabetes) {
+    out.push({test: 'Microalbuminuria', reason: knownHypertension ? 'Blood-pressure work-up' : 'Known condition'});
   }
   const menopausal = profile.reproStatus === 'Perimenopausal' || profile.reproStatus === 'Post-menopausal';
   const highDeficiencyRiskDiet = ['Vegan', 'Vegetarian', 'Jain'].includes(profile.dietType);
@@ -128,8 +143,8 @@ function getPriorityRiskTests(profile){
   if (profile.sex === 'Female' && age >= 40) {
     out.push({test: 'Mammography', reason: 'Breast screening from age 40'});
   }
-  if (profile.sex === 'Male' && age >= 50) {
-    out.push({test: 'PSA', reason: 'Prostate screening discussion from age 50'});
+  if (profile.sex === 'Male' && age >= 55 && age <= 69) {
+    out.push({test: 'PSA', reason: 'Shared decision-making: discuss with your doctor (55–69)'});
   }
   if (age >= 45) {
     out.push({test: 'FIT Test', reason: 'Colorectal screening from age 45'});
@@ -139,23 +154,39 @@ function getPriorityRiskTests(profile){
 }
 
 /* ---- baseline (category-driven) selection, used to fill any slots symptoms/priority don't cover ---- */
-/* Specialist endocrine tests: not useful as a no-symptom baseline fill. (NEEDS PHYSICIAN REVIEW) */
-const BASELINE_LAST = ['Cortisol', 'DHEA-S'];
+/* Bottom of baseline backfill order (physician reviewed):
+   - Cortisol, DHEA-S: specialist endocrine tests, also excluded from BASELINE_SCREENING.
+   - CBC, Liver Function Tests: kept for UX familiarity, placed last in backfill. */
+const BASELINE_LAST = ['Cortisol', 'DHEA-S', 'CBC', 'Liver Function Tests'];
 /* Baseline fill (no symptom or risk reason) may only use general health-check tests.
    Condition-specific work-ups (hormone panels, sleep study, lung function, specialist
-   imaging, STI screens that depend on personal history) never appear without a reason.
-   Age/sex limits still come from each test's own record. (NEEDS PHYSICIAN REVIEW) */
+   imaging, STI screens that depend on personal history, ECG, Thyroid Function Test,
+   Urinalysis, Cognitive Screening, Skin Cancer Screening, Vitamin D, Vitamin B12)
+   never appear without a symptom or risk reason.
+   Age/sex limits still come from each test's own record. (physician reviewed) */
 const BASELINE_SCREENING = new Set([
-  'Basic Metabolic Panel','CBC','Urinalysis','Vitamin D','Vitamin B12','Thyroid Function Test',
-  'Lipid Profile','Fasting Glucose','HbA1c','Liver Function Tests','Kidney Function Tests',
-  'Blood Pressure Monitoring','ECG','Pap Smear','HPV Test','Mammography','Bone Density (DEXA)',
-  'PSA','Colonoscopy','FIT Test','Eye Exam','Hearing Test','Cognitive Screening',
-  'Skin Cancer Screening','Dental Exam','Hepatitis B Surface Antigen','Hepatitis C Antibody'
+  'Basic Metabolic Panel','CBC','Lipid Profile','Fasting Glucose','HbA1c',
+  'Liver Function Tests','Kidney Function Tests','Blood Pressure Monitoring',
+  'Pap Smear','HPV Test','Mammography','Bone Density (DEXA)','PSA',
+  'Colonoscopy','FIT Test','Eye Exam','Hearing Test','Dental Exam',
+  'Hepatitis B Surface Antigen','Hepatitis C Antibody','HIV Test'
 ]);
-function selectBaseline(matches, cats, limit, exclude){
+const BASELINE_ALTERNATIVES = [
+  ['Colonoscopy', 'FIT Test'],
+  ['Basic Metabolic Panel', 'Kidney Function Tests'],
+  ['Basic Metabolic Panel', 'Fasting Glucose']
+];
+function selectBaseline(matches, cats, limit, exclude, profile){
+  const age = (profile && profile.age) || 0;
+  const blocked = new Set(exclude);
+  BASELINE_ALTERNATIVES.forEach(([a, b]) => {
+    if (blocked.has(a)) blocked.add(b);
+    if (blocked.has(b)) blocked.add(a);
+  });
   const groups = {};
   matches.forEach(d=>{
-    if(exclude.has(d.test) || !BASELINE_SCREENING.has(d.test)) return;
+    if(blocked.has(d.test) || !BASELINE_SCREENING.has(d.test)) return;
+    if(d.test === 'PSA' && (age < 55 || age > 69)) return;
     const tokens = d.profile.split(';').map(s=>s.trim());
     const g = GROUP_ORDER.find(o=>tokens.includes(o) && cats.includes(o)) || 'Low Risk';
     (groups[g]=groups[g]||[]).push(d);
@@ -176,6 +207,12 @@ function selectBaseline(matches, cats, limit, exclude){
     const g = present[idx % present.length];
     if(groups[g].length){
       const d = groups[g].shift();
+      if(blocked.has(d.test)) { idx++; continue; }
+      blocked.add(d.test);
+      BASELINE_ALTERNATIVES.forEach(([a, b]) => {
+        if (d.test === a) blocked.add(b);
+        if (d.test === b) blocked.add(a);
+      });
       out.push(Object.assign({group:g, viaSymptoms:[], bySymptom:false}, d));
     }
     idx++;
@@ -208,17 +245,36 @@ function selectFromSymptoms(matches, cats, selectedSymptomsArr){
 }
 
 /* Overlap families: tests that largely measure the same thing. Only the
-   best-ranked member of a family is shown, so the top 10 isn't spent three
-   times on the same organ. (NEEDS PHYSICIAN REVIEW) */
+   best-ranked member of a family is shown, so the top 10 isn't spent multiple
+   times on the same organ or screening axis. Microalbuminuria (uACR) is kept
+   outside the kidney group because it measures damage rather than filtration.
+   (physician reviewed) */
 const OVERLAP_FAMILIES = [
-  ['Kidney Function Tests', 'Creatinine', 'Basic Metabolic Panel', 'Electrolyte Panel']
+  ['Kidney Function Tests', 'Creatinine', 'Basic Metabolic Panel', 'Electrolyte Panel'],
+  ['Colonoscopy', 'FIT Test', 'Sigmoidoscopy'],
+  ['Spirometry', 'Pulmonary Function Test'],
+  ['Lipid Profile', 'Lipid Subfractions', 'Apolipoprotein B'],
+  ['Fasting Glucose', 'HbA1c', 'OGTT'],
+  ['CRP', 'ESR'],
+  ['Pap Smear', 'HPV Test']
 ];
-/* Screening / specialist tests that should not outrank first-line tests when
-   the ONLY link is a non-specific symptom such as fatigue. (NEEDS PHYSICIAN REVIEW) */
-const NONSPECIFIC_SYMPTOMS = ['Fatigue', 'Low Energy'];
-const SECOND_LINE_FOR_VAGUE = ['Hepatitis B Surface Antigen', 'Hepatitis C Antibody', 'Tuberculosis Test',
-  'Bone Marrow Biopsy', 'C-Peptide', 'Insulin', 'OGTT', 'BNP', 'Echocardiogram', 'Iodine'];
-const MAX_RESERVED = 4;   // slots held for risk-group / condition tests
+/* Non-specific symptoms: when the ONLY link is one or more of these,
+   invasive/advanced imaging procedures are excluded outright and second-line
+   tests are pushed below first-line basics. (physician reviewed) */
+const NONSPECIFIC_SYMPTOMS = [
+  'Fatigue', 'Low Energy', 'Brain Fog', 'Headache', 'Stress',
+  'Poor Sleep', 'Weight Gain', 'Irritability', 'Mood Swings', 'Hair Loss'
+];
+const EXCLUDE_FOR_VAGUE = [
+  'Bone Marrow Biopsy', 'CT Angiography', 'CT Scan Abdomen', 'MRI Brain', 'PET Scan'
+];
+const SECOND_LINE_FOR_VAGUE = [
+  'Hepatitis B Surface Antigen', 'Hepatitis C Antibody', 'Tuberculosis Test',
+  'C-Peptide', 'Insulin', 'OGTT', 'BNP', 'Echocardiogram', 'Iodine',
+  'Cortisol', 'DHEA-S', 'Testosterone', 'Troponin', 'Holter Monitor',
+  'Magnesium', 'Zinc', 'Copper'
+];
+const MAX_RESERVED = 5;   // slots held for risk-group / condition tests (hypertension pins 5)
 const MIN_SYMPTOM_SLOTS = 6;
 
 function dedupeFamilies(list){
@@ -233,6 +289,11 @@ function dedupeFamilies(list){
 }
 function vagueOnly(t){
   return SECOND_LINE_FOR_VAGUE.includes(t.test) &&
+    (t.viaSymptoms || []).length > 0 &&
+    t.viaSymptoms.every(s => NONSPECIFIC_SYMPTOMS.includes(s));
+}
+function excludedVagueOnly(t){
+  return EXCLUDE_FOR_VAGUE.includes(t.test) &&
     (t.viaSymptoms || []).length > 0 &&
     t.viaSymptoms.every(s => NONSPECIFIC_SYMPTOMS.includes(s));
 }
@@ -274,7 +335,7 @@ function buildRecommendations(matches, cats, selectedSymptomsArr, profile){
     if (r) { r.viaSymptoms = t.viaSymptoms; r.bySymptom = true; }
   });
   const room = 10 - reserved.length;
-  const symptomTests = dedupeFamilies(symptomAll.sort(rankCmp).filter(t => {
+  const symptomTests = dedupeFamilies(symptomAll.filter(t => !excludedVagueOnly(t)).sort(rankCmp).filter(t => {
     // drop family members already covered by a reserved test
     const f = OVERLAP_FAMILIES.find(f => f.includes(t.test));
     return !(f && reserved.some(r => f.includes(r.test)));
@@ -293,7 +354,7 @@ function buildRecommendations(matches, cats, selectedSymptomsArr, profile){
 
   // 4. Baseline fill for whatever's left.
   if (combined.length < 10) {
-    selectBaseline(matches, cats, 10 - combined.length, usedNames).forEach(t => combined.push(t));
+    selectBaseline(matches, cats, 10 - combined.length, usedNames, profile).forEach(t => combined.push(t));
   }
   return combined;
 }

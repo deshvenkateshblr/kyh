@@ -196,7 +196,7 @@
     });
     const burn = assumedWeek ? 0 : (Number(routine.estimatedCalories) || 0);
     let band = null;
-    if (burn && global.KYHInsights && global.KYHInsights.activityBandFromBurn) band = global.KYHInsights.activityBandFromBurn(burn);
+    if (burn && global.KYHInsights && global.KYHInsights.activityBandFromBurn) band = global.KYHInsights.activityBandFromBurn(burn, state.profile);
     const dayDef = (typeof DAY_TYPES !== 'undefined' ? DAY_TYPES : []).find(d => d.key === routine.dayType);
     const exDef = (typeof EXERCISE_LEVELS !== 'undefined' ? EXERCISE_LEVELS : []).find(e => e.key === routine.exerciseDays);
     const quick = !assumedWeek && !!dayDef ? { day: dayDef.title, exercise: exDef ? exDef.title : '' } : null;

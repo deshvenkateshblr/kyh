@@ -737,7 +737,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Imaging (X-ray)",
     "prep": "None",
-    "extended_info": "A quick snapshot of the inside of your chest. It helps doctors make sure your heart is the right size and that your lungs are clear and healthy."
+    "extended_info": "A quick snapshot of the inside of your chest. It helps doctors make sure your heart is the right size and that your lungs are clear and healthy.",
+    "video_url": "https://www.youtube.com/watch?v=G4zXJk4dtPk"
   },
   {
     "test": "Spirometry",
@@ -755,7 +756,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Physical exam (Breathing)",
     "prep": "None",
-    "extended_info": "A simple breathing test where you blow hard into a tube. It shows exactly how much air your lungs can hold and how quickly you can empty them out."
+    "extended_info": "A simple breathing test where you blow hard into a tube. It shows exactly how much air your lungs can hold and how quickly you can empty them out.",
+    "video_url": "https://www.youtube.com/watch?v=G4zXJk4dtPk"
   },
   {
     "test": "Pulse Oximetry",
@@ -770,7 +772,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Physical exam (Sensor)",
     "prep": "None",
-    "extended_info": "That little clip they put on your finger! It shines a light through your skin to instantly check how well oxygen is making its way from your lungs to the rest of your body."
+    "extended_info": "That little clip they put on your finger! It shines a light through your skin to instantly check how well oxygen is making its way from your lungs to the rest of your body.",
+    "video_url": "https://www.youtube.com/watch?v=G4zXJk4dtPk"
   },
   {
     "test": "Holter Monitor",
@@ -856,7 +859,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "Avoid intense exercise (like cycling) 48 hours prior",
-    "extended_info": "The Prostate-Specific Antigen test checks a protein made by the prostate. It is a baseline screening tool used to check for prostate inflammation, enlargement, or early signs of cancer."
+    "extended_info": "The Prostate-Specific Antigen test checks a protein made by the prostate. It is a baseline screening tool used to check for prostate inflammation, enlargement, or early signs of cancer.",
+    "video_url": "https://www.youtube.com/watch?v=sAycHRKRaG4"
   },
   {
     "test": "Testosterone",
@@ -874,7 +878,8 @@ window.DIAG = [
     "clinical_tier": 2,
     "sample_type": "Blood draw",
     "prep": "Morning draw recommended (before 10 AM)",
-    "extended_info": "Checks your main male sex hormone. Since testosterone levels naturally peak in the morning and affect energy, mood, and muscle recovery, we usually want to draw this one early."
+    "extended_info": "Checks your main male sex hormone. Since testosterone levels naturally peak in the morning and affect energy, mood, and muscle recovery, we usually want to draw this one early.",
+    "video_url": "https://www.youtube.com/watch?v=sAycHRKRaG4"
   },
   {
     "test": "Scrotal Ultrasound",
@@ -904,7 +909,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Imaging (X-ray)",
     "prep": "Do not wear deodorant or powder on the day of the exam",
-    "extended_info": "A specialized X-ray for the breasts. It is the gold standard for catching early signs of breast changes long before they can be felt during a normal physical exam."
+    "extended_info": "A specialized X-ray for the breasts. It is the gold standard for catching early signs of breast changes long before they can be felt during a normal physical exam.",
+    "video_url": "https://www.youtube.com/watch?v=I-KKSTX-1M4"
   },
   {
     "test": "Pap Smear",
@@ -919,7 +925,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Physical exam (Swab)",
     "prep": "Avoid scheduling during your period",
-    "extended_info": "A gentle swab of the cervix during a pelvic exam. It looks for early cell changes so we can keep things healthy and catch any issues years before they turn into cervical cancer."
+    "extended_info": "A gentle swab of the cervix during a pelvic exam. It looks for early cell changes so we can keep things healthy and catch any issues years before they turn into cervical cancer.",
+    "video_url": "https://www.youtube.com/watch?v=I-KKSTX-1M4"
   },
   {
     "test": "CA-125",
@@ -1343,7 +1350,8 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Physical exam (Swab)",
     "prep": "Avoid scheduling during your period",
-    "extended_info": "A simple swab, usually done during a Pap smear. It looks for the specific strains of a common virus that can eventually cause cervical changes."
+    "extended_info": "A simple swab, usually done during a Pap smear. It looks for the specific strains of a common virus that can eventually cause cervical changes.",
+    "video_url": "https://www.youtube.com/watch?v=I-KKSTX-1M4"
   },
   {
     "test": "Vitamin A",

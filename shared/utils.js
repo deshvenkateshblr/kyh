@@ -103,8 +103,10 @@ window.RED_FLAG_SYMPTOMS = new Set(['Chest Pain', 'Fainting / Passing Out', 'Blo
    Brief and symptom matching). Data files can name them in `contraindications`, and
    derivedFlags(profile) is the place to widen the check when exercises, tests or diet items
    specific to older adults are added.
-   NEEDS PHYSICIAN REVIEW: SENIOR_AGE is a placeholder cut-off (India's legal senior-citizen
-   age is 60; many clinical guidelines use 65). */
+   (physician reviewed): SENIOR_AGE is 65 (WHO/CDC/ACSM threshold for older adults).
+   Do not hard-hide general functional exercises by age alone — gate by functional/clinical
+   risk instead, and reserve SENIOR_FLAG for soft guidance (safety/modification notes) or
+   genuinely high-impact / high-fall-risk movements. */
 window.SENIOR_AGE = 65;
 window.SENIOR_FLAG = 'Senior Citizen';
 window.DERIVED_FLAGS = new Set([window.SENIOR_FLAG]);
@@ -648,17 +650,12 @@ function estimateTdeeFromActivities(activities, weightKg, defs, profile) {
 
 /* Quick day-type estimate (the default on the Routine page): daily energy = resting energy x an activity
    factor chosen from two answers, a usual-day type and how often the person exercises on purpose.
-   The factors sit inside the FAO/WHO/UNU "Human energy requirements" (2001/2004) activity-level bands
-   (sedentary or light 1.40-1.69, moderately active 1.70-1.99, vigorous 2.00-2.40). The exact picks
-   within each band are an editorial choice, NEEDS PHYSICIAN REVIEW, like the thresholds above.
-   Cross-checked against the hour-by-hour builder for one example adult (45, male, 172 cm, 80 kg): the two
-   agree within a few percent for light and on-your-feet days; sitting reads 6% higher here (the ledger's
-   sleep and TV values sit below the published 1.40 floor); hard physical work was set to 2.05 because the
-   ledger gave 2.19 and the vigorous band starts at 2.00.
-   The range is the factor +/- 0.10: an honest width for a two-question estimate. */
+   Based on the FAO/WHO/UNU "Human energy requirements" (2001/2004) activity-level bands, with
+   desk-bound sitting lowered to 1.30 (modern WFH/desk adults) and total PAL capped at 2.40.
+   The range is the factor +/- 0.10: an honest width for a two-question estimate. (physician reviewed) */
 const DAY_TYPES = [
-  { key: 'sit',   title: 'Mostly sitting',               eg: 'Desk job, studying, driving, working from home', pal: 1.40 },
-  { key: 'light', title: 'Light on my feet',             eg: 'Teaching, shop or counter work, home with errands and chores', pal: 1.55 },
+  { key: 'sit',   title: 'Mostly sitting',               eg: 'Desk job, studying, driving, working from home', pal: 1.30 },
+  { key: 'light', title: 'Light on my feet',             eg: 'Teaching, shop or counter work, home with errands and chores', pal: 1.50 },
   { key: 'feet',  title: 'On my feet most of the day',   eg: 'Nursing, kitchen work, minding children, housework all day', pal: 1.70 },
   { key: 'hard',  title: 'Physically hard work',         eg: 'Construction, farm labour, loading, delivery on foot or by bicycle', pal: 2.05 }
 ];
@@ -675,7 +672,7 @@ function estimateTdeeFromDayType(dayKey, exKey, profile) {
   const p = Object.assign({}, profile, { weightKg: Number(profile && profile.weightKg) || 70, heightCm: Number(profile && profile.heightCm) || 168 });
   const rest = restingKcalPerDay(p);
   if (!rest) return null;
-  const pal = day.pal + ex.add;
+  const pal = Math.min(2.40, day.pal + ex.add);
   return { kcal: Math.round(rest * pal), low: Math.round(rest * (pal - 0.10)), high: Math.round(rest * (pal + 0.10)), pal, bodyAssumed: assumed };
 }
 
@@ -705,19 +702,12 @@ function approxKcal(n) {
   return n < 200 ? Math.round(n / 10) * 10 : Math.round(n / 50) * 50;
 }
 
-/* ---------- Daily-burn bands: what the cut-offs are, and are not ----------
-   BURN_LOW_KCAL / BURN_HIGH_KCAL split estimated daily energy use into lower than average,
-   typical and higher than average. Used for: the wording and ranking of the burn insight,
-   the Doctor Brief label, a small water bump, and a small protein bump.
-   BASIS: rule-of-thumb figures around the usual reference adult (about 2,000-2,200 kcal), +/-20%.
-   There is NO published source for these exact numbers; they were set against the earlier,
-   flat 1.05 kcal/kg/h burn method and have not been re-tuned for the current method, which
-   runs about 15% lower. They ignore body size: a small adult with an ordinary day can read
-   as "lower than average". They do NOT set the diet target (that is burn x intake factor, below).
-   NEEDS PHYSICIAN REVIEW. The nearest published reference is the FAO/WHO/UNU "Human energy
-   requirements" (2001/2004) physical activity level table (PAL = daily energy / resting energy:
-   sedentary or light 1.40-1.69, active or moderately active 1.70-1.99, vigorous 2.00-2.40),
-   which is size-neutral; moving to a ratio like that would be the better long-term basis. */
+/* ---------- Daily-burn cut-offs for fluid/protein scaling (physician reviewed) ----------
+   BURN_LOW_KCAL / BURN_HIGH_KCAL are kept for the small water bump (+0.2 L / +0.4 L) and
+   protein bump, because fluid needs scale with absolute energy expenditure (~1 mL/kcal).
+   Activity labels in the Doctor Brief are decoupled and use size-neutral PAL bands
+   (FAO/WHO/UNU: <1.40 sedentary, 1.40-1.69 lightly active, 1.70-1.99 moderately active,
+   >=2.00 vigorously active) in shared/insights.js. */
 const BURN_LOW_KCAL = 1800;
 const BURN_HIGH_KCAL = 2400;
 
@@ -743,9 +733,9 @@ function intakeFactorFromBody(profile) {
   const bmi = Number(profile && profile.bmi);
   const whtr = Number(profile && profile.whtr);
 
-  // Unknown BMI: default to maintenance (1.0) rather than a deficit --
-  // recommending a calorie cut based on missing data isn't a safe default.
-  if (!bmi || isNaN(bmi)) return 1.0;
+  // Under 18 or unknown BMI: default to maintenance (1.0) rather than a deficit.
+  const age = Number(profile && profile.age);
+  if ((age && age < 18) || !bmi || isNaN(bmi)) return 1.0;
 
   const c = bodyCutoffs(profile);
   let factor;
@@ -778,14 +768,18 @@ function resolveDailyBurn(routine, profile) {
    for women or 1,500 for men (Harvard Health, "Calorie counting made easy"; same figures are in
    common NHS/NIH-style guidance). The floor never pushes the target above the person's estimated
    burn: if their burn is itself under the floor, the target is maintenance and the page asks them
-   to talk to a doctor. Using one flat 1,200 for everyone is the alternative; change MIN_INTAKE_KCAL.
-   NEEDS PHYSICIAN REVIEW. */
+   to talk to a doctor. Daily deficit is also capped at 500 kcal/day or 25% below TDEE so larger
+   users are never steered into a crash deficit. (physician reviewed) */
 const MIN_INTAKE_KCAL = { Female: 1200, Male: 1500 };
 
 function estimateTargetCalories(estimatedCalories, profile) {
   const burn = Number(estimatedCalories) || 2200;
   const factor = intakeFactorFromBody(profile);
   let cal = Math.round(burn * factor);
+  if (factor < 1.0) {
+    const minFromDeficitCap = Math.max(Math.round(burn - 500), Math.round(burn * 0.75));
+    cal = Math.max(cal, minFromDeficitCap);
+  }
   const floorKcal = (profile && profile.sex === 'Female') ? MIN_INTAKE_KCAL.Female : MIN_INTAKE_KCAL.Male;
   let floored = false, lowBurn = false;
   if (cal < floorKcal) {
