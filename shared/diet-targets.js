@@ -139,25 +139,40 @@ function factorLabel(f) {
     let insights = [];
 
     if (priorities[0]?.matched?.length) {
-      insights.push(`Your top priority is <b>${esc(priorities[0].nutrient)}</b> (linked to: ${priorities[0].matched.slice(0,3).map(esc).join(", ")}).`);
+      insights.push({
+        text: `One nutrient worth discussing is <b>${esc(priorities[0].nutrient)}</b> (often relevant to: ${priorities[0].matched.slice(0,3).map(esc).join(", ")}), though symptoms can have many non-dietary causes.`,
+        highlight: false
+      });
     }
 
     if ((symptoms.includes("Fatigue") || symptoms.includes("Low Energy")) &&
         (freq.leafy_greens === "Rarely" || freq.leafy_greens === "1-2x/Wk" || freq.leafy_greens === "Sometimes")) {
-      insights.push("Your fatigue is likely connected to low leafy green intake (iron + magnesium). Adding a serving most days is high-leverage.");
+      insights.push({
+        text: "Low leafy green intake can be associated with lower iron or magnesium intake, which is one of many possible factors in fatigue. Because fatigue also has non-dietary causes, adding greens may help overall nutrition, and persistent fatigue is worth discussing with a doctor.",
+        highlight: true
+      });
     }
 
     if ((symptoms.includes("Bloating") || symptoms.includes("Constipation")) &&
         (freq.fruits === "Rarely" || freq.legumes === "Rarely")) {
-      insights.push("Digestive symptoms correlate with low fibre. Gradually increase fruits and legumes.");
+      insights.push({
+        text: "Lower fibre intake can sometimes be associated with constipation or bloating, though digestive symptoms have many possible causes. Gradually introducing fruits or legumes may help some people, while others find sudden increases worsen bloating.",
+        highlight: false
+      });
     }
 
     if (freq.sugary_drinks === "Daily" || freq.sugary_drinks === "3-5x/Wk") {
-      insights.push("Regular sugary drinks are contributing to blood-sugar volatility. Reducing them is one of the highest-ROI changes you can make.");
+      insights.push({
+        text: "Frequent sugary drinks are generally associated with larger blood-sugar swings over time, though individual responses vary. Cutting back is a practical step for overall metabolic health.",
+        highlight: true
+      });
     }
 
     if (insights.length === 0) {
-      insights.push("Your current patterns look reasonably balanced. Focus on consistency with protein and the priority nutrients above.");
+      insights.push({
+        text: "Your current patterns look reasonably balanced. Focus on consistency with protein and the priority nutrients above.",
+        highlight: false
+      });
     }
 
     return insights[0];
@@ -167,7 +182,8 @@ function factorLabel(f) {
   const carbIdeas    = getFoodIdeas("Carbohydrates");
   const fatIdeas     = getFoodIdeas("Fats");
   const waterGlasses = Math.round((waterL * 1000) / 250); // ~250 mL per glass
-  const insightText  = generateClinicalInsight();
+  const insightObj   = generateClinicalInsight();
+  const insightText  = insightObj.text;
   const priorityText = buildPriorityParagraph();
   const meetingNotesHtml = buildMeetingNotes();
 
@@ -220,7 +236,7 @@ function factorLabel(f) {
 
     <!-- 2. Clinical Insight -->
     <div class="cat-title">Clinical Insight</div>
-    <div class="note-block ${insightText.includes("high-leverage") || insightText.includes("highest-ROI") ? "" : "teal"}" style="margin-bottom:32px; margin-top:12px;">
+    <div class="note-block ${insightObj.highlight ? "" : "teal"}" style="margin-bottom:32px; margin-top:12px;">
       <span class="k">Based on your symptoms & habits</span>
       ${insightText}
     </div>

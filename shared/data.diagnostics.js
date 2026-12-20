@@ -32,7 +32,7 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "Think of a CBC as a general roll call for your blood cells. It checks your red cells, white cells, and platelets to make sure your immune system is happy and you're not running low on iron or fighting off a hidden bug.",
+    "extended_info": "Think of a CBC as a general roll call for your blood cells. It checks your red blood cells, white blood cells, and platelets to screen for anemia, signs of infection, and platelet levels.",
     "video_url": "https://www.youtube.com/watch?v=Mj1I9fIwCuw"
   },
   {
@@ -50,7 +50,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Fasting may or may not be needed; follow your clinician or lab's instructions",
     "extended_info": "This is the classic 'good vs. bad' cholesterol check. It measures the fats in your blood to help keep your heart healthy and make sure your arteries stay clear of any traffic jams.",
     "video_url": "https://www.youtube.com/watch?v=KN-KHfmAqhI"
   },
@@ -84,7 +84,7 @@ window.DIAG = [
     "clinical_tier": 1,
     "sample_type": "Blood draw",
     "prep": "None",
-    "extended_info": "The 'sunshine vitamin' test! It checks if you have enough Vitamin D, which is super important for keeping your bones strong, your mood up, and your immune system ready to fight.",
+    "extended_info": "The 'sunshine vitamin' test. It checks your Vitamin D level, which plays an important role in bone strength, muscle function, and immune health.",
     "video_url": "https://www.youtube.com/watch?v=8pt8OafMKQw"
   },
   {
@@ -142,7 +142,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions (fasting may be requested if checking fasting glucose)",
     "extended_info": "A great all-in-one snapshot of your body's engine. It checks your blood sugar, your hydration (electrolytes), and makes sure your kidneys are filtering waste properly.",
     "video_url": "https://www.youtube.com/watch?v=-22hDbSvOnU"
   },
@@ -169,7 +169,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions (a morning fasting draw is often preferred for serum iron)",
     "extended_info": "This checks your body's iron supply. It looks at how much iron you have in the bank and whether it's actually getting delivered to where you need it for energy.",
     "video_url": "https://www.youtube.com/watch?v=aVm70vxJ_tU"
   },
@@ -197,7 +197,7 @@ window.DIAG = [
     "profile": "Low Risk",
     "gender": "All",
     "age": "All",
-    "note": "Checks sodium",
+    "note": "Checks key electrolytes (such as sodium and potassium)",
     "symptoms": [
       "Muscle Weakness",
       "Leg Cramps",
@@ -257,7 +257,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Usually none; follow your clinician or lab's instructions",
     "extended_info": "B12 is brain and nerve fuel. If you're feeling unusually tired, foggy, or getting weird tingling in your hands and feet, this test checks if your tank is running low.",
     "video_url": "https://www.youtube.com/watch?v=8pt8OafMKQw"
   },
@@ -274,7 +274,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions (some labs request fasting)",
     "extended_info": "Folic acid (Vitamin B9) helps your body build fresh, healthy cells. It's especially famous for supporting pregnancy, but everyone needs it to keep their energy up and their blood cells happy."
   },
   {
@@ -341,7 +341,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 3,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Follow your clinician or lab's instructions (some labs prefer fasting)",
     "extended_info": "Homocysteine is an amino acid that can irritate your blood vessels if it builds up too much. Checking it helps us peek at your long-term heart health and make sure your B-vitamins are doing their job."
   },
   {
@@ -361,7 +361,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Usually none; follow your clinician or lab's instructions",
     "extended_info": "Uric acid is a normal waste product, but if your body makes too much (or doesn't clear it out), it can crystallize in your joints and cause achy toes or gout. This test catches that buildup early.",
     "video_url": "https://www.youtube.com/watch?v=8YSn3NQdZGA"
   },
@@ -389,7 +389,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Usually none; follow your clinician or lab's instructions",
     "extended_info": "A full report card for your liver! It checks the enzymes and proteins your liver makes to ensure your body's main detox factory is happy and not overworked.",
     "video_url": "https://www.youtube.com/watch?v=iWwVY1wha4U"
   },
@@ -409,8 +409,8 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw (sometimes with urine)",
-    "prep": "Fasting (8-12 hours) recommended",
-    "extended_info": "Your kidneys are your body's natural water filters. This panel checks if they are smoothly clearing out waste products or if they're starting to get a little clogged up.",
+    "prep": "Usually none; follow your clinician or lab's instructions",
+    "extended_info": "Your kidneys are your body's natural filters. This panel checks how smoothly they are clearing waste products and whether kidney function may be reduced.",
     "video_url": "https://www.youtube.com/watch?v=-22hDbSvOnU"
   },
   {
@@ -503,7 +503,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Follow your clinician or lab's instructions (often fasting 8-12 hours)",
     "extended_info": "Checking insulin tells us how hard your pancreas is working to keep your blood sugar normal. If it's working overtime to push sugar into your cells, it's an early clue for insulin resistance.",
     "video_url": "https://www.youtube.com/watch?v=OYOhaTYJBFc"
   },
@@ -521,7 +521,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 3,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Follow your clinician or lab's instructions (often fasting 8-12 hours)",
     "extended_info": "A specialized test that measures exactly how much natural insulin your pancreas is still making. It helps doctors easily tell the difference between different types of diabetes."
   },
   {
@@ -555,7 +555,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 3,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Follow your clinician or lab's instructions",
     "extended_info": "Think of this as a high-definition version of a cholesterol test. It looks at the actual size and density of your cholesterol particles to give a much deeper look at your heart risk."
   },
   {
@@ -570,7 +570,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Usually none; follow your clinician or lab's instructions",
     "extended_info": "ApoB is the actual protein that carries 'bad' cholesterol through your blood. Counting these carriers often gives a more accurate picture of your heart health than standard cholesterol tests."
   },
   {
@@ -585,8 +585,8 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 3,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours)",
-    "extended_info": "A special, genetically inherited type of 'sticky' cholesterol. You usually only need to check this once in your life to see if you have a hidden family risk for heart disease."
+    "prep": "Usually none; follow your clinician or lab's instructions",
+    "extended_info": "A special, genetically inherited type of 'sticky' cholesterol. It often only needs to be checked once in adulthood to help assess inherited risk for heart disease."
   },
   {
     "test": "Creatinine",
@@ -673,7 +673,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Physical exam (Treadmill/Bike)",
-    "prep": "Wear comfortable clothes, avoid caffeine",
+    "prep": "Follow your clinician or lab's instructions (often comfortable clothes; may advise avoiding caffeine or certain medicines)",
     "extended_info": "We put you on a treadmill or bike and monitor your heart while it works hard. It helps uncover hidden blood flow issues that only show up when you're exercising."
   },
   {
@@ -807,7 +807,7 @@ window.DIAG = [
     ],
     "clinical_tier": 2,
     "sample_type": "Imaging (CT Scan)",
-    "prep": "Avoid caffeine before the test",
+    "prep": "Follow your clinician or lab's instructions (some centres advise avoiding caffeine beforehand)",
     "extended_info": "A fast, specialized CT scan that looks for hardened plaque inside your heart's arteries. It is a fantastic tool to figure out your true, personalized risk for heart disease."
   },
   {
@@ -824,7 +824,7 @@ window.DIAG = [
     ],
     "clinical_tier": 3,
     "sample_type": "Imaging (CT with contrast)",
-    "prep": "Fasting (a few hours), IV placement",
+    "prep": "Follow your clinician or lab's instructions (often brief fasting and contrast dye check)",
     "extended_info": "A high-tech 3D scan of your heart and blood vessels. We use a special dye to make your arteries light up on the screen, letting us see exactly where blood flow might be getting pinched."
   },
   {
@@ -858,7 +858,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 1,
     "sample_type": "Blood draw",
-    "prep": "Avoid intense exercise (like cycling) 48 hours prior",
+    "prep": "Follow your clinician or lab's instructions (labs often advise avoiding intense cycling or ejaculation for 48 hours prior)",
     "extended_info": "The Prostate-Specific Antigen test checks a protein made by the prostate. It is a baseline screening tool used to check for prostate inflammation, enlargement, or early signs of cancer.",
     "video_url": "https://www.youtube.com/watch?v=sAycHRKRaG4"
   },
@@ -877,7 +877,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Morning draw recommended (before 10 AM)",
+    "prep": "Follow your clinician or lab's instructions (often drawn in the morning before 10 AM)",
     "extended_info": "Checks your main male sex hormone. Since testosterone levels naturally peak in the morning and affect energy, mood, and muscle recovery, we usually want to draw this one early.",
     "video_url": "https://www.youtube.com/watch?v=sAycHRKRaG4"
   },
@@ -964,7 +964,7 @@ window.DIAG = [
     ],
     "clinical_tier": 1,
     "sample_type": "Imaging (Low-dose X-ray)",
-    "prep": "Stop calcium supplements 24 hours before",
+    "prep": "Follow your clinician or lab's instructions (often pausing calcium supplements 24 hours before)",
     "extended_info": "A super-fast, low-dose X-ray that checks how dense and strong your bones are. It is the absolute best way to catch osteoporosis early and protect your skeleton.",
     "video_url": "https://www.youtube.com/watch?v=kwS1eyc0DVs"
   },
@@ -1033,7 +1033,7 @@ window.DIAG = [
     ],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Usually drawn mid-luteal phase (days 19-21)",
+    "prep": "Follow your clinician or lab's instructions (timing depends on cycle goals, often mid-luteal phase)",
     "extended_info": "The 'calming' hormone that balances out estrogen and prepares the body for pregnancy. We test this at very specific times in your cycle to make sure you are ovulating properly."
   },
   {
@@ -1068,7 +1068,7 @@ window.DIAG = [
     ],
     "clinical_tier": 1,
     "sample_type": "Procedure (Endoscopy)",
-    "prep": "Liquid diet and bowel prep the day prior",
+    "prep": "Follow your clinician or lab's instructions (requires prescribed bowel prep and dietary restrictions)",
     "extended_info": "A doctor uses a small camera to look inside the colon. It is the most powerful tool we have to catch and prevent colon cancer, usually acting as a 10-year 'all clear' once it's done.",
     "video_url": "https://www.youtube.com/watch?v=a-IKdE5aS5M"
   },
@@ -1108,7 +1108,7 @@ window.DIAG = [
     ],
     "clinical_tier": 2,
     "sample_type": "Procedure (Endoscopy)",
-    "prep": "Liquid diet and bowel prep the day prior",
+    "prep": "Follow your clinician or lab's instructions (often enemas or lighter prep than a colonoscopy)",
     "extended_info": "Like a mini-colonoscopy. It uses a small camera to check just the lower part of your colon. It's quicker and requires less prep, but still gives doctors a great look at your gut health."
   },
   {
@@ -1232,7 +1232,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw or Skin prick",
-    "prep": "Stop antihistamines a few days prior",
+    "prep": "For skin testing, pause antihistamines if directed; blood allergy tests usually do not require this. Follow your clinician or lab's instructions.",
     "extended_info": "Tired of sneezing? This test checks your blood or skin against common triggers like pollen, pet dander, or foods so you finally know exactly what to avoid."
   },
   {
@@ -1366,7 +1366,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions",
     "extended_info": "Checks your levels of this key nutrient. You need it for sharp vision, glowing skin, and a happy, healthy immune system."
   },
   {
@@ -1379,7 +1379,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions",
     "extended_info": "Measures a powerful antioxidant in your blood that acts like a bodyguard for your cells, protecting them from damage and keeping your nerves healthy."
   },
   {
@@ -1394,7 +1394,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions",
     "extended_info": "This vitamin is the unsung hero of healthy blood clotting and bone strength. We check this if you're bruising easily or having trouble healing."
   },
   {
@@ -1412,7 +1412,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Usually none; follow your clinician or lab's instructions",
     "extended_info": "Checking your magnesium levels is great if your muscles are cramping or you can't sleep. It is the ultimate 'relaxation mineral' that helps your nerves and muscles chill out."
   },
   {
@@ -1430,7 +1430,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw",
-    "prep": "Fasting (8-12 hours) recommended",
+    "prep": "Follow your clinician or lab's instructions (some labs prefer a morning fasting draw)",
     "extended_info": "Zinc is your immune system's best friend. This checks if you have enough of it to keep your skin clear, your hair healthy, and to help ward off those pesky seasonal colds."
   },
   {
@@ -1493,7 +1493,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Blood draw or Saliva",
-    "prep": "Morning draw (Usually 8 AM)",
+    "prep": "Follow your clinician or lab's instructions (timing matters; often drawn in the morning around 8 AM)",
     "extended_info": "The famous 'stress hormone'. Checking this first thing in the morning tells us if your body's stress-response system is functioning normally or if it is stuck in overdrive."
   },
   {
@@ -1598,7 +1598,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Physical exam (Breathing)",
-    "prep": "Don't smoke or eat a heavy meal before the test",
+    "prep": "Follow your clinician or lab's instructions (may include avoiding smoking, heavy meals, or certain inhalers beforehand)",
     "extended_info": "A complete workout for your lungs! You breathe into a special machine that measures exactly how well your lungs take in and release air."
   },
   {
@@ -1653,7 +1653,7 @@ window.DIAG = [
     "exclusions": [],
     "clinical_tier": 2,
     "sample_type": "Imaging (Ultrasound)",
-    "prep": "Fasting (8-12 hours)",
+    "prep": "Follow your clinician or lab's instructions (often fasting 6-8 hours)",
     "extended_info": "A painless ultrasound of your belly. It gives us a beautiful look at your liver, gallbladder, and kidneys to catch hidden issues like fatty liver or gallstones.",
     "video_url": "https://www.youtube.com/watch?v=Nc2-yvt0RGw"
   },
@@ -1673,7 +1673,7 @@ window.DIAG = [
     ],
     "clinical_tier": 3,
     "sample_type": "Imaging (CT Scan)",
-    "prep": "Fasting (a few hours), you may need to drink a contrast fluid",
+    "prep": "Follow your clinician or lab's instructions (may require brief fasting and/or contrast dye)",
     "extended_info": "A highly detailed 3D picture of your internal organs. It's usually ordered to solve deeper belly mysteries that a regular ultrasound can't quite see clearly."
   },
   {
@@ -1712,7 +1712,7 @@ window.DIAG = [
     ],
     "clinical_tier": 3,
     "sample_type": "Imaging (PET Scan)",
-    "prep": "Fasting (several hours), IV injection required",
+    "prep": "Follow your clinician or lab's instructions (requires specific fasting, activity limits, and IV tracer prep)",
     "extended_info": "A highly advanced scan that looks at your body at the cellular level. It’s typically reserved for tracking very specific conditions or looking for areas with unusually hyperactive cells."
   },
   {
@@ -1733,4 +1733,3 @@ window.DIAG = [
     "extended_info": "A specialized procedure where a tiny sample of bone marrow is collected. It's only used when we need to figure out exactly why your body isn't producing healthy blood cells."
   }
 ]
-
