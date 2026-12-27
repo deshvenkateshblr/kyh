@@ -20,6 +20,37 @@
   font-size: 1.1rem;
 }
 
+/* --- Excluded Red-Flag Symptom Guidance --- */
+.red-flag-notice {
+  background: #fef2f2;
+  color: #7f1d1d;
+  border: 1px solid #fca5a5;
+  border-left: 4px solid #b91c1c;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin: 14px 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.red-flag-notice .rf-title {
+  font-weight: 700;
+  color: #991b1b;
+  margin: 0 0 4px;
+}
+.red-flag-notice .rf-lead {
+  margin: 0 0 8px;
+}
+.red-flag-notice .rf-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+}
+.red-flag-notice .rf-urgency {
+  font-weight: 600;
+  color: #991b1b;
+}
+
 :root {
   --ink: #182620;
   --ink-soft: #3d4a44;

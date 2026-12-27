@@ -97,6 +97,58 @@ function purgeLegacyRemember() {
 const STATE_ALLOWED_KEYS = ['acknowledgedLimitations','profile','vitals','diagnostics','routine','exercises','diet','labs'];
 // Active-care symptoms the app does not take (About page scope). Kept out of the picker and out of incoming state.
 window.RED_FLAG_SYMPTOMS = new Set(['Chest Pain', 'Fainting / Passing Out', 'Blood in Stool', 'Palpable Lump']);
+// Single source of truth for routing excluded red-flag symptoms to appropriate care instead of silently omitting them.
+window.RED_FLAG_GUIDANCE = [
+  {
+    name: 'Chest Pain',
+    keywords: ['chest', 'angina', 'heart pain', 'chest tightness', 'chest pressure'],
+    urgency: 'Emergency',
+    action: 'Seek emergency care immediately \u2014 call local emergency services or go to the nearest emergency department. Do not wait for routine lab tests.'
+  },
+  {
+    name: 'Fainting / Passing Out',
+    keywords: ['faint', 'fainting', 'passing out', 'passed out', 'syncope', 'blackout', 'black out'],
+    urgency: 'Urgent / emergency',
+    action: 'Seek urgent medical evaluation right away, especially if it was sudden, repeated, or came with chest discomfort, shortness of breath, or injury.'
+  },
+  {
+    name: 'Blood in Stool',
+    keywords: ['blood in stool', 'bloody stool', 'rectal bleeding', 'black stool', 'melena', 'bleeding stool'],
+    urgency: 'Prompt care',
+    action: 'Arrange a prompt medical evaluation to find the cause. Seek emergency care if bleeding is heavy, or if you feel dizzy, faint, or have severe pain.'
+  },
+  {
+    name: 'Palpable Lump',
+    keywords: ['lump', 'mass', 'bump', 'swelling'],
+    urgency: 'Prompt care',
+    action: 'Have any new, firm, growing, or persistent lump examined promptly by a doctor rather than relying on a general check-up list.'
+  }
+];
+window.matchRedFlagSymptoms = function (query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (q.length < 3) return [];
+  return window.RED_FLAG_GUIDANCE.filter(item =>
+    item.name.toLowerCase().includes(q) ||
+    item.keywords.some(k => k.includes(q) || q.includes(k))
+  );
+};
+window.redFlagNoticeHtml = function (items, opts) {
+  const list = Array.isArray(items) && items.length ? items : window.RED_FLAG_GUIDANCE;
+  const matched = !!(opts && opts.matched);
+  const heading = matched
+    ? 'This symptom needs direct medical care \u2014 it is not scored here'
+    : 'Warning symptoms KYH does not score';
+  const lead = matched
+    ? 'KYH keeps the symptom below out of its self-check lists so you get the right care directly:'
+    : 'Chest pain, fainting, blood in stool, and palpable lumps are kept out of automated recommendations. If you have any of these now:';
+  return `<div class="red-flag-notice" role="note" aria-label="${esc(heading)}">
+    <div class="rf-title">${esc(heading)}</div>
+    <p class="rf-lead">${esc(lead)}</p>
+    <ul class="rf-list">${list.map(it =>
+      `<li><strong>${esc(it.name)}</strong> <span class="rf-urgency">(${esc(it.urgency)})</span>: ${esc(it.action)}</li>`
+    ).join('')}</ul>
+  </div>`;
+};
 
 /* Derived flags: pseudo-symptoms worked out from the profile. They are never shown in the
    symptom picker and never stored in profile.symptoms (so they stay out of links, the Doctor

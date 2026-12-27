@@ -751,6 +751,7 @@ function renderRefinePanel() {
         <p class="refine-why">Anything bothering you now pulls in the tests that look into it. Search, or page through the list ten at a time. Skip it if nothing does.</p>
         <input type="text" id="rf-sym-search" class="field" style="width:100%;box-sizing:border-box;padding:10px 12px;font-size:15px;" placeholder="Search symptoms&hellip;" autocomplete="off">
         <div id="rf-sym-suggest" class="browse-grid" style="margin-top:10px;"></div>
+        <div id="rf-sym-redflag"></div>
         <div id="rf-sym-nav" class="refine-nav" style="border-top:0;margin-top:6px;padding-top:0;">
           <button type="button" class="refine-back" id="rf-sym-prev">&larr; Previous 10</button>
           <span id="rf-sym-range" class="refine-why" style="margin:0;"></span>
@@ -838,12 +839,15 @@ function renderSymUi() {
   const chosen = new Set(profile.symptoms || []);
   const q = symQuery.trim().toLowerCase();
   const chip = x => `<button type="button" class="browse-chip${chosen.has(x) ? ' selected' : ''}" data-s="${esc(x)}">${esc(x)}</button>`;
-  const box = document.getElementById('rf-sym-suggest'), nav = document.getElementById('rf-sym-nav');
+  const box = document.getElementById('rf-sym-suggest'), nav = document.getElementById('rf-sym-nav'), rfBox = document.getElementById('rf-sym-redflag');
   if (q) {                                   // searching: matches only, no paging
     const hits = SYM_ALL.filter(x => x.toLowerCase().includes(q)).slice(0, 40);
-    box.innerHTML = hits.length ? hits.map(chip).join('') : `<span class="refine-why">No symptom matches that. Try a shorter word.</span>`;
+    const rfHits = window.matchRedFlagSymptoms ? window.matchRedFlagSymptoms(q) : [];
+    if (rfBox) rfBox.innerHTML = rfHits.length ? window.redFlagNoticeHtml(rfHits, { matched: true }) : '';
+    box.innerHTML = hits.length ? hits.map(chip).join('') : (rfHits.length ? '' : `<span class="refine-why">No symptom matches that. Try a shorter word.</span>`);
     nav.hidden = true;
   } else {
+    if (rfBox) rfBox.innerHTML = '';
     const pages = Math.ceil(SYM_ORDER.length / SYM_PAGE);
     symPage = Math.max(0, Math.min(pages - 1, symPage));
     const from = symPage * SYM_PAGE;

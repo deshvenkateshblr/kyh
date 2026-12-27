@@ -90,6 +90,8 @@ function init(){
   </div>
   <p class="lede">Add anything you're currently experiencing. This shapes your diagnostics test list, and adds a note or two on your diet and routine pages where relevant. Nothing to add? Skip it &mdash; we'll use your risk profile instead.</p>
 
+  ${window.redFlagNoticeHtml()}
+
   <div class="symptom-search-full" style="position:sticky; top:0; background:var(--paper); padding:16px 0; z-index:10; border-bottom:1px solid var(--line);">
     <input type="text" id="symptom-input" class="field" placeholder="Search all symptoms&hellip;" autocomplete="off">
   </div>
@@ -144,6 +146,8 @@ function init(){
 
   function renderBrowseSections(){
     let html = '';
+    const rfHits = window.matchRedFlagSymptoms(searchQuery);
+    if (rfHits.length) html += window.redFlagNoticeHtml(rfHits, { matched: true });
     CATEGORIES.forEach(c=>{
       const grid = chipsGridHtml(c.items);
       if (grid) html += `<div class="cat-section" style="margin-bottom:28px;"><div class="cat-title">${esc(c.name)}</div>${grid}</div>`;

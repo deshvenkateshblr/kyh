@@ -3,8 +3,8 @@
    the names it marked. This reads that file here, shows exactly what it will set, and applies it only when you confirm.
    Nothing is uploaded; the file is read in this browser and only the small summary is kept with your other answers
    (state.labs), so it travels in your .kyh file and is gone when the tab closes or you remove it.
-   KYH never judges a value: "Flagged" is set only when the report itself marked a value; "Within range" only when the report
-   printed an In range mark; a test with no marks gets no result status. */
+   KYH never judges a value: "Flagged" is set only when the report itself marked a value; "Within range" only when every
+   analyte in the test has an In range mark; a test with no marks or only some marked gets no result status. */
 (function (root) {
   'use strict';
   var SCHEMA = 'kylt-bridge/1', MAX_BYTES = 400000, MAX_TESTS = 300;
@@ -15,9 +15,21 @@
 
   function str(v, n) { return typeof v === 'string' ? v.replace(/[<>]/g, '').slice(0, n) : ''; }
   function cnt(v) { v = Number(v); return isFinite(v) && v >= 0 && v < 100000 ? Math.floor(v) : 0; }
-  function utc(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN; }
+  function utc(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m) return NaN;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = Date.UTC(y, mo - 1, d);
+    var dt = new Date(t);
+    return (dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d) ? t : NaN;
+  }
+  function validDate(iso) { return typeof iso === 'string' && isFinite(utc(iso)) ? iso : ''; }
   function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-  function fmt(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1] : 'no date'; }
+  function fmt(iso) {
+    if (!validDate(iso)) return 'no date';
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    return (+m[3]) + ' ' + MON[+m[2] - 1] + ' ' + m[1];
+  }
 
   /* validate and clean the file. Nothing from it is trusted. */
   function parse(text) {
@@ -28,7 +40,7 @@
     j.tests.slice(0, MAX_TESTS).forEach(function (t) {
       if (!t || typeof t !== 'object') return;
       var m = t.marks && typeof t.marks === 'object' ? t.marks : {};
-      var date = /^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? t.date : '';
+      var date = validDate(t.date);
       var name = str(t.test, 80); if (!name) return;
       tests.push({
         test: name, kind: t.kind === 'report' ? 'report' : 'values', date: date, n: cnt(t.n),
@@ -40,7 +52,7 @@
         }).filter(function (x) { return x.name; })
       });
     });
-    return { ok: true, data: { schema: SCHEMA, made: /^\d{4}-\d{2}-\d{2}$/.test(j.made || '') ? j.made : '', from: str(j.from, 20), tests: tests } };
+    return { ok: true, data: { schema: SCHEMA, made: validDate(j.made), from: str(j.from, 20), tests: tests } };
   }
 
   /* KYH's own four recency choices, from the date alone */
@@ -52,8 +64,10 @@
   /* only what the report itself printed */
   function result(t) {
     var m = t.marks || {};
+    var normal = m.normal || 0, none = m.none || 0, total = t.n || 0;
     if ((m.high || 0) + (m.low || 0) + (m.abnormal || 0) > 0) return FLAGGED;
-    if ((m.normal || 0) > 0) return INRANGE;
+    if (t.kind === 'report') return null;
+    if (normal > 0 && none === 0 && (total === 0 || total <= normal)) return INRANGE;
     return null;
   }
   function note(t) {
@@ -64,6 +78,7 @@
     if (t.kind === 'report') return 'A written report is on file';
     var m = t.marks, p = [];
     if (m.high) p.push(m.high + ' High'); if (m.low) p.push(m.low + ' Low'); if (m.abnormal) p.push(m.abnormal + ' Flagged'); if (m.normal) p.push(m.normal + ' In range');
+    if (p.length && m.none) p.push(m.none + ' Unmarked');
     return p.length ? 'The report marks ' + p.join(', ') : 'The report printed no marks';
   }
   /* the line a test card shows once a file is in */
@@ -120,7 +135,7 @@
           var c = cur[t.test], now = c ? ({ done: 'Already done', keep: 'Keep it', later: 'Decide later', skip: 'Not for me' }[c.decision] || '') : '', on = !(c && c.decision === 'skip'), r = recency(t.date);
           return '<label class="kli-r" role="row"><input type="checkbox" data-t="' + esc(t.test) + '"' + (on ? ' checked' : '') + '><span><strong>' + esc(t.test) + '</strong></span><span>' + esc(fmt(t.date)) + '<small>' + esc(r || 'date not usable') + '</small></span><span>' + esc(marksText(t)) + '<small>' + esc(note(t)) + '</small></span><span>' + esc(now || 'not answered') + (c && c.decision === 'skip' ? '<small>left as it is</small>' : '') + '</span></label>';
         }).join('') + '</div>' + (other ? '<p class="kli-p kli-fine">' + other + ' more in the file ' + (other === 1 ? 'is' : 'are') + ' not in the KYH list and ' + (other === 1 ? 'is' : 'are') + ' ignored.</p>' : '') +
-        '<p class="kli-p kli-fine">KYH sets "Flagged" only where the report marked a value, and "Within range" only where the report printed an In range mark. A test with no marks gets no result status.</p>';
+        '<p class="kli-p kli-fine">KYH sets "Flagged" only where the report marked a value, and "Within range" only where every analyte in the test has an In range mark. A test with no marks or only some marked gets no result status.</p>';
       applyBtn.hidden = false;
       applyBtn.onclick = function () {
         var chosen = [].slice.call(body.querySelectorAll('input[data-t]:checked')).map(function (c) { return c.getAttribute('data-t'); });
