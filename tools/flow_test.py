@@ -691,6 +691,14 @@ def quick_day(browser, base):
     page.close()
 
 
+def shared_files():
+    print('\nShared files (copied from the common repo)')
+    import hashlib, json, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    for name, digest in json.loads((root / 'common.lock.json').read_text()).items():
+        check(hashlib.sha256((root / name).read_bytes()).hexdigest() == digest, name + ' has not been edited here (change it in the common repo, then sync)')
+
+
 def save_and_open(browser, base):
     print('\nSave and Open (.kyh file)')
     ctx = browser.new_context(viewport={'width': 390, 'height': 800}, accept_downloads=True)
@@ -706,24 +714,28 @@ def save_and_open(browser, base):
         page.locator('.kyh-vault [data-kyh=save]').click()
     name = dl.value.suggested_filename
     check(name.startswith('kyh-') and name.endswith('.kyh'), 'save: one tap downloads a .kyh file', name)
-    check(page.locator('[role=dialog]').count() == 0 and 'Saved as' in page.inner_text('#kyh-vault-note'), 'save: no dialog, a short note says where it went')
+    check(page.locator('[role=dialog]').count() == 0 and 'Saved kyh-' in page.inner_text('#kyh-vault-note'), 'save: no dialog, a short note says where it went')
     path = ROOT / 'tools' / '_test.kyh'; dl.value.save_as(str(path))
     import json
     doc = json.loads(path.read_text())
     check(doc['fileType'] == 'kyh-vault' and doc['data']['state']['profile']['age'] == 45, 'file: envelope holds the answers')
     check(page.evaluate("() => { window.KYHVault.pick(); return document.getElementById('kyh-vault-file').accept; }") == '.kyh', 'open: on a computer the file picker shows only .kyh files')
-    # iPhone: Save hands the file to the share sheet (Save to Files); a cancelled sheet is a gentle note, a failed sheet falls back to a download
-    ip = ctx.new_page()
-    ip.add_init_script("Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__sf = null; navigator.canShare = () => true; navigator.share = d => { window.__sf = d; return Promise.resolve(); };")
+    # iPhone: Save downloads directly; the share sheet is the second choice, and the default only in a home screen app
+    fake = "Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__sf = null; navigator.canShare = () => true; navigator.share = d => { window.__sf = d; return Promise.resolve(); };"
+    ip = ctx.new_page(); ip.add_init_script(fake)
     inject(ip, base, state, 'summary.html')
-    ip.locator('.kyh-vault [data-kyh=save]').click(); ip.wait_for_timeout(400)
-    got = ip.evaluate("() => window.__sf ? { n: window.__sf.files[0].name, s: window.__sf.files[0].size, c: window.__sf.files.length } : null")
-    check(bool(got) and got['n'].startswith('kyh-') and got['n'].endswith('.kyh') and got['c'] == 1 and got['s'] > 50, 'iPhone: Save offers the .kyh file to the share sheet', str(got))
-    check('Saved as' in ip.inner_text('#kyh-vault-note'), 'iPhone: a note confirms after the share sheet')
-    ip.evaluate("() => { navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' })); }")
-    ip.locator('.kyh-vault [data-kyh=save]').click(); ip.wait_for_timeout(400)
-    check('Save to Files' in ip.inner_text('#kyh-vault-note'), 'iPhone: cancelling the share sheet says how to save, no error')
+    with ip.expect_download() as idl:
+        ip.locator('.kyh-vault [data-kyh=save]').click()
+    check(idl.value.suggested_filename.endswith('.kyh') and ip.evaluate("() => window.__sf === null"), 'iPhone: Save downloads the .kyh file without opening the share sheet')
+    ip.click('#kyh-vault-send'); ip.wait_for_timeout(400)
+    got = ip.evaluate("() => window.__sf ? window.__sf.files[0].name : null")
+    check(bool(got) and got.endswith('.kyh') and 'Sent kyh-' in ip.inner_text('#kyh-vault-note'), 'iPhone: Send it elsewhere shares the same kind of file', str(got))
     ip.close()
+    hs = ctx.new_page(); hs.add_init_script(fake + " Object.defineProperty(navigator, 'standalone', { value: true }); navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' }));")
+    inject(hs, base, state, 'summary.html')
+    hs.locator('.kyh-vault [data-kyh=save]').click(); hs.wait_for_timeout(400)
+    check('Save to Files' in hs.inner_text('#kyh-vault-note'), 'iPhone home screen app: closing the share sheet says how to save, no error')
+    hs.close()
     # a fresh browser (tab closed, other device): open brings everything back
     page2 = ctx.new_page(); page2.goto(base + 'index.html'); page2.evaluate("() => sessionStorage.clear()")
     page2.goto(base + 'profile.html'); page2.wait_for_timeout(400)
@@ -1091,6 +1103,7 @@ def main():
         except Exception as e:
             check(False, 'regression checks stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')
         try:
+            shared_files()
             save_and_open(browser, base)
         except Exception as e:
             check(False, 'save and open stopped', f'{type(e).__name__}: {str(e).splitlines()[0][:200]}')

@@ -1,5 +1,6 @@
 /* KYH Save and Open: your answers in one small file you keep (.kyh), the same idea as KYF's Save Data and Open.
    - Save: one tap downloads the file. Nothing is asked first and nothing nags while you work.
+   - The saving and picking itself is the shared engine, shared/vivid-vault.js (from the `common` repo).
    - Open: pick a .kyh file and your answers come back, on any device or after the tab was closed.
    The file holds what you entered (profile, symptoms, routine, diet) plus any Doctor Brief notes, as plain JSON.
    It stays on your device: nothing is sent anywhere. Keep it private, it is your health information. */
@@ -22,6 +23,12 @@
     el.id = 'kyh-vault-note'; el.setAttribute('role', 'status');
     el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#1b2a2a;color:#fff;font:600 13.5px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)';
     el.innerHTML = html + (withOpen ? ' <button type="button" id="kyh-vault-open2" style="margin-left:6px;background:none;border:0;color:#9ee0d3;font:700 13.5px system-ui;text-decoration:underline;padding:6px 2px;cursor:pointer">Open a file</button>' : '');
+    if (withOpen && /^\u2713 (Saved|Sent)/.test(el.textContent) && engine.canSendElsewhere()) {
+      var send = document.createElement('button'); send.type = 'button'; send.id = 'kyh-vault-send'; send.textContent = 'Send it elsewhere';
+      send.style.cssText = 'margin-left:6px;background:none;border:0;color:#9ee0d3;font:700 13.5px system-ui;text-decoration:underline;padding:6px 2px;cursor:pointer';
+      send.onclick = function () { el.remove(); engine.sendElsewhere(); };
+      el.appendChild(send);
+    }
     document.body.appendChild(el);
     var b = el.querySelector('#kyh-vault-open2'); if (b) b.onclick = function () { el.remove(); pick(); };
     setTimeout(function () { el.remove(); }, 8000);
@@ -35,41 +42,44 @@
     return { app: 'Know Your Health', fileType: FILE_TYPE, version: '1.0.0', savedAt: new Date().toISOString(), data: { state: state || {}, briefHistory: history || null } };
   }
 
-  var isApple = function () { return /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); };
-
-  function download(blob, name) {
-    var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    // iPhone and iPad fetch the file only after the download starts, so the link must stay alive for a while (revoking it early shows "Failed").
-    setTimeout(function () { URL.revokeObjectURL(url); }, 10 * 60 * 1000);
-  }
+  var opened = '';   // name of the file being opened
+  var engine = new window.VividVault({
+    appName: 'Know Your Health', appSlug: 'kyh', fileExtension: EXT, fileType: FILE_TYPE, version: '1.0.0', defaultBaseName: 'kyh',
+    keepUnknown: false,   // health answers stay in this tab only
+    onEvent: function (n) { if (window.KYH_COUNT) window.KYH_COUNT(n); },
+    onError: function (e) { note(esc(e.message || e)); },
+    showToast: function (msg) { note(esc(msg), true); },
+    normalizePayload: function (r) {
+      var state = window.sanitizeIncomingState(r.state);
+      if (!hasAnswers(state)) throw new Error('That file has no answers in it, so nothing was changed.');
+      var h = typeof r.history === 'string' && r.history.length < 200000 ? r.history : null;
+      return { data: { state: state, briefHistory: h } };
+    },
+    beforeImport: function (payload, name) {
+      if (hasAnswers(currentState()) && !confirm('Open this file? It replaces the answers in this browser now. (Save first if you want to keep them.)')) return false;
+      opened = name;
+    }
+  });
+  engine.registerSection('state', {
+    read: function () { return currentState() || {}; },
+    write: function (v) { window.persistState(v); }
+  });
+  engine.registerSection('briefHistory', {
+    read: function () { return readStore(HISTORY_KEY) || null; },
+    write: function (v) { try { if (v) sessionStorage.setItem(HISTORY_KEY, v); } catch (e) { /* ignore */ } }
+  });
+  engine.registerPageHook({
+    pageName: 'kyh',
+    onAfterOpen: function () {
+      try { sessionStorage.setItem(NOTE_KEY, opened || 'file'); } catch (e) { /* ignore */ }
+      var onHome = /(^|\/)(index\.html)?$/.test(location.pathname);
+      setTimeout(function () { if (onHome) location.href = 'profile.html'; else location.reload(); }, 0);
+    }
+  });
 
   function save() {
-    if (!hasAnswers(currentState())) { note('Nothing to save yet. Fill in a step first, then save.', true); return null; }
-    try { if (window.KYH_COUNT) window.KYH_COUNT('file/save'); } catch (e) {}
-    var payload = buildFile();
-    var name = 'kyh-' + new Date().toISOString().slice(0, 10) + EXT;
-    var text = JSON.stringify(payload, null, 2);
-    var keep = ' It holds your health answers, so keep it private.';
-    // iPhone and iPad: the share sheet's "Save to Files" is the dependable way to keep a file there.
-    if (isApple() && navigator.share && typeof File === 'function') {
-      try {
-        var file = new File([text], name, { type: 'application/octet-stream' });
-        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
-          navigator.share({ files: [file], title: name }).then(function () {
-            note('\u2713 Saved as <strong>' + esc(name) + '</strong>.' + keep, true);
-          }, function (e) {
-            if (e && e.name === 'AbortError') { note('Not saved. Tap Save again and choose <strong>Save to Files</strong>.', true); return; }
-            download(new Blob([text], { type: 'application/octet-stream' }), name);
-            note('\u2713 Saved as <strong>' + esc(name) + '</strong>, in Downloads.' + keep, true);
-          });
-          return name;
-        }
-      } catch (e) { /* fall through to a normal download */ }
-    }
-    download(new Blob([text], { type: isPhone() ? 'application/octet-stream' : 'application/json' }), name);   // generic type on phones keeps the .kyh name
-    note('\u2713 Saved as <strong>' + esc(name) + '</strong>' + (isPhone() ? ', in Downloads' : '') + '.' + keep, true);
-    return name;
+    if (!hasAnswers(currentState())) { note('Nothing to save yet. Fill in a step first, then save.', true); return Promise.resolve(null); }
+    return engine.save();
   }
 
   /* utils.js (sanitizeIncomingState, persistState) is on every step page; the home page does not load it, so fetch it on demand. */
@@ -91,23 +101,14 @@
   }
 
   async function openFile(file) {
-    try { if (window.KYH_COUNT) window.KYH_COUNT('file/open'); } catch (e) {}
+    var parsed;
     try {
-      var r = parse(await file.text());
-      if (r.error) return note(esc(r.error));
+      parsed = parse(await file.text());
+      if (parsed.error) return note(esc(parsed.error));
       await withUtils();
-      var state = window.sanitizeIncomingState(r.state);
-      if (!hasAnswers(state)) return note('That file has no answers in it, so nothing was changed.');
-      if (hasAnswers(currentState()) && !confirm('Open this file? It replaces the answers in this browser now. (Save first if you want to keep them.)')) return;
-      window.persistState(state);
-      var h = typeof r.history === 'string' && r.history.length < 200000 ? r.history : null;
-      try {
-        if (h) sessionStorage.setItem(HISTORY_KEY, h);
-        sessionStorage.setItem(NOTE_KEY, file.name || 'file');
-      } catch (e) { /* ignore */ }
-      var onHome = /(^|\/)(index\.html)?$/.test(location.pathname);
-      if (onHome) location.href = 'profile.html'; else location.reload();
-    } catch (e) { note('Could not open that file: ' + esc(e.message || e)); }
+    } catch (e) { return note('Could not open that file: ' + esc(e.message || e)); }
+    try { await engine.openFile({ name: file.name, text: function () { return Promise.resolve(JSON.stringify(parsed)); } }); }
+    catch (e) { /* already shown by onError */ }
   }
 
   function pick() {
@@ -116,7 +117,7 @@
       inp = document.createElement('input');
       inp.type = 'file'; inp.id = 'kyh-vault-file'; inp.hidden = true;
       // Computers show only .kyh files. Phones get no filter: iPhone greys out files with an unknown extension, which would make the saved file impossible to pick.
-      if (!isPhone() && !isApple()) inp.accept = '.kyh';
+      if (!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) inp.accept = '.kyh';
       inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; if (f) openFile(f); inp.value = ''; });
       document.body.appendChild(inp);
     }
@@ -151,6 +152,6 @@
     wire(document);
     try { var n = sessionStorage.getItem(NOTE_KEY); if (n) { sessionStorage.removeItem(NOTE_KEY); note('✓ Opened <strong>' + esc(n) + '</strong>. Your answers are back.'); } } catch (e) { /* ignore */ }
   }
-  window.KYHVault = { save: save, openFile: openFile, pick: pick, mount: mount, buildFile: buildFile, parse: parse };
+  window.KYHVault = { save: save, openFile: openFile, pick: pick, mount: mount, parse: parse, engine: engine };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();
