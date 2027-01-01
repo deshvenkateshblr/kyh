@@ -710,12 +710,32 @@ def save_and_open(browser, base):
     check('Nothing to save yet' in page.inner_text('#kyh-vault-note'), 'save: nothing entered yet says so, no empty file')
     inject(page, base, state, 'summary.html')
     check(page.locator('.kyh-vault [data-kyh=save]').count() == 1 and page.locator('.kyh-vault [data-kyh=open]').count() == 1, 'step pages show Open and Save')
+    page.locator('.kyh-vault [data-kyh=save]').click()
+    page.click('#vault-name [data-cancel]'); page.wait_for_timeout(200)
+    check(page.locator('#vault-name').count() == 0 and page.locator('#kyh-vault-note:has-text("Saved")').count() == 0, 'save: first save asks for a name; Cancel saves nothing')
+    page.locator('.kyh-vault [data-kyh=save]').click()
     with page.expect_download() as dl:
-        page.locator('.kyh-vault [data-kyh=save]').click()
+        page.click('#vault-name [type=submit]')
     name = dl.value.suggested_filename
     check(name.startswith('kyh-') and name.endswith('.kyh'), 'save: one tap downloads a .kyh file', name)
     check(page.locator('[role=dialog]').count() == 0 and 'Saved kyh-' in page.inner_text('#kyh-vault-note'), 'save: no dialog, a short note says where it went')
     path = ROOT / 'tools' / '_test.kyh'; dl.value.save_as(str(path))
+    # a chosen name is reused without asking, also on another step, and comes back from an opened file
+    page.click('#kyh-vault-rename'); page.fill('#vault-name input', 'Amma <1>!')
+    check(page.locator('#vault-name [data-preview]').inner_text().startswith('File: kyh-Amma-1-'), 'save: the name box shows the file name, without unsafe characters')
+    with page.expect_download() as d2:
+        page.click('#vault-name [type=submit]')
+    page.goto(base + 'profile.html'); page.wait_for_timeout(500)
+    with page.expect_download() as d3:
+        page.locator('.kyh-vault [data-kyh=save]').click()
+    check(d2.value.suggested_filename == d3.value.suggested_filename and d3.value.suggested_filename.startswith('kyh-Amma-1-') and page.locator('#vault-name').count() == 0, 'save: later saves reuse the name without asking')
+    other = ctx.new_page(); other.goto(base + 'index.html')
+    other.evaluate("() => window.KYHVault.pick()"); other.set_input_files('#kyh-vault-file', files=[{'name': 'kyh-Appa-2026-12-01 (1).kyh', 'mimeType': 'application/octet-stream', 'buffer': path.read_bytes()}])
+    other.wait_for_url('**/profile.html'); other.wait_for_timeout(500)
+    with other.expect_download() as d4:
+        other.locator('.kyh-vault [data-kyh=save]').click()
+    check(d4.value.suggested_filename.startswith('kyh-Appa-2') and other.locator('#vault-name').count() == 0, 'open: the next save keeps the name of the opened file', d4.value.suggested_filename)
+    other.close()
     import json
     doc = json.loads(path.read_text())
     check(doc['fileType'] == 'kyh-vault' and doc['data']['state']['profile']['age'] == 45, 'file: envelope holds the answers')
@@ -724,8 +744,9 @@ def save_and_open(browser, base):
     fake = "Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' }); window.__sf = null; navigator.canShare = () => true; navigator.share = d => { window.__sf = d; return Promise.resolve(); };"
     ip = ctx.new_page(); ip.add_init_script(fake)
     inject(ip, base, state, 'summary.html')
+    ip.locator('.kyh-vault [data-kyh=save]').click()
     with ip.expect_download() as idl:
-        ip.locator('.kyh-vault [data-kyh=save]').click()
+        ip.click('#vault-name [type=submit]')
     check(idl.value.suggested_filename.endswith('.kyh') and ip.evaluate("() => window.__sf === null"), 'iPhone: Save downloads the .kyh file without opening the share sheet')
     ip.click('#kyh-vault-send'); ip.wait_for_timeout(400)
     got = ip.evaluate("() => window.__sf ? window.__sf.files[0].name : null")
@@ -733,7 +754,7 @@ def save_and_open(browser, base):
     ip.close()
     hs = ctx.new_page(); hs.add_init_script(fake + " Object.defineProperty(navigator, 'standalone', { value: true }); navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' }));")
     inject(hs, base, state, 'summary.html')
-    hs.locator('.kyh-vault [data-kyh=save]').click(); hs.wait_for_timeout(400)
+    hs.locator('.kyh-vault [data-kyh=save]').click(); hs.click('#vault-name [type=submit]'); hs.wait_for_timeout(400)
     check('Save to Files' in hs.inner_text('#kyh-vault-note'), 'iPhone home screen app: closing the share sheet says how to save, no error')
     hs.close()
     # a fresh browser (tab closed, other device): open brings everything back

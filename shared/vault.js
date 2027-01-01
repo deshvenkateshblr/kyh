@@ -21,16 +21,19 @@
     var old = document.getElementById('kyh-vault-note'); if (old) old.remove();
     var el = document.createElement('div');
     el.id = 'kyh-vault-note'; el.setAttribute('role', 'status');
-    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#1b2a2a;color:#fff;font:600 13.5px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)';
-    el.innerHTML = html + (withOpen ? ' <button type="button" id="kyh-vault-open2" style="margin-left:6px;background:none;border:0;color:#9ee0d3;font:700 13.5px system-ui;text-decoration:underline;padding:6px 2px;cursor:pointer">Open a file</button>' : '');
-    if (withOpen && /^\u2713 (Saved|Sent)/.test(el.textContent) && engine.canSendElsewhere()) {
-      var send = document.createElement('button'); send.type = 'button'; send.id = 'kyh-vault-send'; send.textContent = 'Send it elsewhere';
-      send.style.cssText = 'margin-left:6px;background:none;border:0;color:#9ee0d3;font:700 13.5px system-ui;text-decoration:underline;padding:6px 2px;cursor:pointer';
-      send.onclick = function () { el.remove(); engine.sendElsewhere(); };
-      el.appendChild(send);
+    el.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(48px + env(safe-area-inset-bottom));z-index:9999;max-width:520px;margin:0 auto;padding:12px 16px;border-radius:12px;background:#1b2a2a;color:#fff;font:600 13.5px/1.45 system-ui,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.3)';
+    var saved = /\u2713 (Saved|Sent)/.test(html.replace('&#10003;', '\u2713'));
+    var linkCss = 'margin-left:6px;background:none;border:0;color:#9ee0d3;font:700 13.5px system-ui;text-decoration:underline;padding:6px 2px;cursor:pointer';
+    el.innerHTML = html;
+    function link(id, text, act) {
+      var a = document.createElement('button'); a.type = 'button'; a.id = id; a.textContent = text; a.style.cssText = linkCss;
+      a.onclick = function () { el.remove(); act(); };
+      el.appendChild(a);
     }
+    if (withOpen && !saved) link('kyh-vault-open2', 'Open a file', pick);
+    if (withOpen && saved) link('kyh-vault-rename', 'Change name', function () { engine.saveUnderNewName(); });
+    if (withOpen && saved && engine.canSendElsewhere()) link('kyh-vault-send', 'Send it elsewhere', function () { engine.sendElsewhere(); });
     document.body.appendChild(el);
-    var b = el.querySelector('#kyh-vault-open2'); if (b) b.onclick = function () { el.remove(); pick(); };
     setTimeout(function () { el.remove(); }, 8000);
   }
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -46,6 +49,7 @@
   var engine = new window.VividVault({
     appName: 'Know Your Health', appSlug: 'kyh', fileExtension: EXT, fileType: FILE_TYPE, version: '1.0.0', defaultBaseName: 'kyh',
     keepUnknown: false,   // health answers stay in this tab only
+    askName: true,        // first Save asks for a name; later ones reuse it
     onEvent: function (n) { if (window.KYH_COUNT) window.KYH_COUNT(n); },
     onError: function (e) { note(esc(e.message || e)); },
     showToast: function (msg) { note(esc(msg), true); },
