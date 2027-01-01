@@ -722,19 +722,19 @@ def save_and_open(browser, base):
     path = ROOT / 'tools' / '_test.kyh'; dl.value.save_as(str(path))
     # a chosen name is reused without asking, also on another step, and comes back from an opened file
     page.click('#kyh-vault-rename'); page.fill('#vault-name input', 'Amma <1>!')
-    check(page.locator('#vault-name [data-preview]').inner_text().startswith('File: kyh-Amma-1-'), 'save: the name box shows the file name, without unsafe characters')
+    check(page.locator('#vault-name [data-preview]').inner_text().startswith('File: Amma-1-'), 'save: the name box shows the file name, without unsafe characters')
     with page.expect_download() as d2:
         page.click('#vault-name [type=submit]')
     page.goto(base + 'profile.html'); page.wait_for_timeout(500)
     with page.expect_download() as d3:
         page.locator('.kyh-vault [data-kyh=save]').click()
-    check(d2.value.suggested_filename == d3.value.suggested_filename and d3.value.suggested_filename.startswith('kyh-Amma-1-') and page.locator('#vault-name').count() == 0, 'save: later saves reuse the name without asking')
+    check(d2.value.suggested_filename == d3.value.suggested_filename and d3.value.suggested_filename.startswith('Amma-1-') and page.locator('#vault-name').count() == 0, 'save: later saves reuse the name without asking')
     other = ctx.new_page(); other.goto(base + 'index.html')
-    other.evaluate("() => window.KYHVault.pick()"); other.set_input_files('#kyh-vault-file', files=[{'name': 'kyh-Appa-2026-12-01 (1).kyh', 'mimeType': 'application/octet-stream', 'buffer': path.read_bytes()}])
+    other.evaluate("() => window.KYHVault.pick()"); other.set_input_files('#kyh-vault-file', files=[{'name': 'Appa-2026-12-01 (1).kyh', 'mimeType': 'application/octet-stream', 'buffer': path.read_bytes()}])
     other.wait_for_url('**/profile.html'); other.wait_for_timeout(500)
     with other.expect_download() as d4:
         other.locator('.kyh-vault [data-kyh=save]').click()
-    check(d4.value.suggested_filename.startswith('kyh-Appa-2') and other.locator('#vault-name').count() == 0, 'open: the next save keeps the name of the opened file', d4.value.suggested_filename)
+    check(d4.value.suggested_filename.startswith('Appa-2') and other.locator('#vault-name').count() == 0, 'open: the next save keeps the name of the opened file', d4.value.suggested_filename)
     other.close()
     import json
     doc = json.loads(path.read_text())

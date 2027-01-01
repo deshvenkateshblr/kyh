@@ -1,6 +1,6 @@
 /**
  * Vividnova Vault: the shared Save and Open engine for all vividnova.com apps.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Edit this file only in the `common` repo (vault/), never in an app's copy.
  * Rules it follows: DESIGN-STANDARD.md, section 7.
  */
@@ -250,14 +250,14 @@
 
     _fileNameFor(name) {
       const date = new Date().toISOString().slice(0, 10);
-      return [this.defaultBaseName, name, date].filter(Boolean).join("-") + this.fileExtension;
+      // the extension already says which app it is, so the app name is used only when there is no other
+      return `${name || this.defaultBaseName}-${date}${this.fileExtension}`;
     }
 
     /** Take the name from an opened file, so the next Save keeps it. */
     _adoptName(fileName) {
       let name = String(fileName || "").replace(/\.[^.]*$/, "").replace(/\s*\(\d+\)$/, "").replace(/-?\d{4}-\d\d-\d\d$/, "");
       if (name === this.defaultBaseName) name = "";
-      else if (name.startsWith(this.defaultBaseName + "-")) name = name.slice(this.defaultBaseName.length + 1);
       this.chosenName = name || null;
     }
 
