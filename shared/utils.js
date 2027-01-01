@@ -644,7 +644,7 @@ function renderFooter(opts) {
   if (so) so.addEventListener('click', (e) => {
     e.preventDefault();
     if (!confirm('Start over? This clears your answers saved in this browser.')) return;
-    try { sessionStorage.removeItem(STATE_KEY); sessionStorage.removeItem('kyh_brief_history_v1'); } catch (err) {}
+    try { sessionStorage.removeItem(STATE_KEY); sessionStorage.removeItem('kyh_brief_history_v1'); sessionStorage.removeItem('_kyh_file_name'); } catch (err) {}
     try { localStorage.removeItem(STATE_KEY); localStorage.removeItem('kyh_brief_history_v1'); } catch (err) {}
     location.href = 'index.html';
   });

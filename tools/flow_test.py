@@ -720,15 +720,23 @@ def save_and_open(browser, base):
     check(name.startswith('kyh-') and name.endswith('.kyh'), 'save: one tap downloads a .kyh file', name)
     check(page.locator('[role=dialog]').count() == 0 and 'Saved kyh-' in page.inner_text('#kyh-vault-note'), 'save: no dialog, a short note says where it went')
     path = ROOT / 'tools' / '_test.kyh'; dl.value.save_as(str(path))
-    # a chosen name is reused without asking, also on another step, and comes back from an opened file
-    page.click('#kyh-vault-rename'); page.fill('#vault-name input', 'Amma <1>!')
+    # a chosen name is reused without asking; Start over forgets it, so the next person is asked
+    page.on('dialog', lambda d: d.accept())
+    page.evaluate("() => sessionStorage.removeItem('_kyh_file_name')")
+    page.locator('.kyh-vault [data-kyh=save]').click(); page.fill('#vault-name input', 'Amma <1>!')
     check(page.locator('#vault-name [data-preview]').inner_text().startswith('File: Amma-1-'), 'save: the name box shows the file name, without unsafe characters')
     with page.expect_download() as d2:
         page.click('#vault-name [type=submit]')
+    check(page.locator('#kyh-vault-note button').count() == 0, 'save: the message has no extra links')
     page.goto(base + 'profile.html'); page.wait_for_timeout(500)
     with page.expect_download() as d3:
         page.locator('.kyh-vault [data-kyh=save]').click()
     check(d2.value.suggested_filename == d3.value.suggested_filename and d3.value.suggested_filename.startswith('Amma-1-') and page.locator('#vault-name').count() == 0, 'save: later saves reuse the name without asking')
+    page.click('#kyh-start-over'); page.wait_for_timeout(700)
+    inject(page, base, state, 'summary.html')
+    page.locator('.kyh-vault [data-kyh=save]').click()
+    check(page.locator('#vault-name input').input_value() == '', 'Start over: the next save asks for a name again')
+    page.click('#vault-name [data-cancel]')
     other = ctx.new_page(); other.goto(base + 'index.html')
     other.evaluate("() => window.KYHVault.pick()"); other.set_input_files('#kyh-vault-file', files=[{'name': 'Appa-2026-12-01 (1).kyh', 'mimeType': 'application/octet-stream', 'buffer': path.read_bytes()}])
     other.wait_for_url('**/profile.html'); other.wait_for_timeout(500)
@@ -748,9 +756,7 @@ def save_and_open(browser, base):
     with ip.expect_download() as idl:
         ip.click('#vault-name [type=submit]')
     check(idl.value.suggested_filename.endswith('.kyh') and ip.evaluate("() => window.__sf === null"), 'iPhone: Save downloads the .kyh file without opening the share sheet')
-    ip.click('#kyh-vault-send'); ip.wait_for_timeout(400)
-    got = ip.evaluate("() => window.__sf ? window.__sf.files[0].name : null")
-    check(bool(got) and got.endswith('.kyh') and 'Sent kyh-' in ip.inner_text('#kyh-vault-note'), 'iPhone: Send it elsewhere shares the same kind of file', str(got))
+    check('Tap Download to keep kyh-' in ip.inner_text('#kyh-vault-note'), 'iPhone: the note says to tap Download')
     ip.close()
     hs = ctx.new_page(); hs.add_init_script(fake + " Object.defineProperty(navigator, 'standalone', { value: true }); navigator.share = () => Promise.reject(Object.assign(new Error('x'), { name: 'AbortError' }));")
     inject(hs, base, state, 'summary.html')

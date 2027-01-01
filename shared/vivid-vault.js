@@ -1,6 +1,6 @@
 /**
  * Vividnova Vault: the shared Save and Open engine for all vividnova.com apps.
- * Version: 2.3.0
+ * Version: 2.4.0
  * Edit this file only in the `common` repo (vault/), never in an app's copy.
  * Rules it follows: DESIGN-STANDARD.md, section 7.
  */
@@ -293,14 +293,6 @@
       });
     }
 
-    /** Ask again (for example, for another family member), then save under that name. */
-    async saveUnderNewName() {
-      const value = await this.promptName(this.chosenName || "");
-      if (value === null) return null;
-      this.chosenName = value;
-      return this.exportFile();
-    }
-
     async _buildFile(customFileName, overrideData) {
       const payload = await this.createPayload(overrideData);
       const text = JSON.stringify(payload, null, 2);
@@ -365,7 +357,9 @@
         if (outcome === "shared") return this._saved(fileName, `✓ Saved ${fileName}. Keep it private.`);
       }
       this._download(text, fileName);
-      return this._saved(fileName, `✓ Saved ${fileName}${isPhone() ? " to your downloads" : ""}. Keep it private.`);
+      // Safari asks before downloading, and the page cannot tell what was answered: do not claim "Saved".
+      return this._saved(fileName, isApple() ? `Tap Download to keep ${fileName}. Keep it private.`
+        : `✓ Saved ${fileName}${isPhone() ? " to your downloads" : ""}. Keep it private.`);
     }
 
     /** True when the app may offer "Send it elsewhere" as a second choice. */
